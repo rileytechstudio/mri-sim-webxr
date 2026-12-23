@@ -274,7 +274,7 @@ export class MRIScene {
 
         const box = new THREE.Box3().setFromObject(obj);
         const size = box.getSize(new THREE.Vector3());
-        const scale = item.targetHeight / Math.max(size.y, 0.01);
+        const scale = (item.targetHeight * 1.1) / Math.max(size.y, 0.01);
         obj.scale.setScalar(scale);
 
         obj.position.set(item.pos[0], 0, item.pos[2]);

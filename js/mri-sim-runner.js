@@ -2,8 +2,8 @@
 // (prevents Meta Quest from exiting VR on page navigation).
 
 import * as THREE from 'three';
-import { MRIAudioEngine } from './audio.js?v=27';
-import { MRIScene } from './mri-scene.js?v=27';
+import { MRIAudioEngine } from './audio.js?v=29';
+import { MRIScene } from './mri-scene.js?v=29';
 
 export function mountMRISimInSession({ container, renderer, assetBaseUrl, headsetClient }) {
   const audio = new MRIAudioEngine();

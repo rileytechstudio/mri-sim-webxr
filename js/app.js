@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MRIAudioEngine } from './audio.js?v=27';
-import { MRIScene } from './mri-scene.js?v=27';
+import { MRIAudioEngine } from './audio.js?v=29';
+import { MRIScene } from './mri-scene.js?v=29';
 import { HeadsetClient, getSavedRoomCode, getSyncMode } from './remote-sync.js';
 
 const audio = new MRIAudioEngine();
