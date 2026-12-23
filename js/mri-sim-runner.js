@@ -105,7 +105,7 @@ export function mountMRISimInSession({ container, renderer, assetBaseUrl, headse
     phaseTimer = setTimeout(() => {
       audio.stopBedMotor();
       startScanning();
-    }, 6500);
+    }, 10200);
   }
 
   function startScanning() {
@@ -175,7 +175,7 @@ export function mountMRISimInSession({ container, renderer, assetBaseUrl, headse
       mriScene.setLyingDown(false);
       mriScene.updateSeatedHUD('Awesome Job! Picture Ready!', 'You can sit up now', true);
       pushTelemetry({ stillness: 'Complete!' });
-    }, 6200);
+    }, 10200);
   }
 
   function triggerPauseBreak() {

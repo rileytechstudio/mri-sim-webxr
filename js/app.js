@@ -197,7 +197,7 @@ function startExperience() {
   phaseTimer = setTimeout(() => {
     audio.stopBedMotor();
     startScanning();
-  }, 6500);
+  }, 10200);
 }
 
 function startScanning() {
@@ -270,7 +270,7 @@ function finishScanAndSlideOut() {
   phaseTimer = setTimeout(() => {
     audio.stopBedMotor();
     promptSitUp();
-  }, 6200);
+  }, 10200);
 }
 
 function promptSitUp() {

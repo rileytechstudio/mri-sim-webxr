@@ -415,11 +415,11 @@ export class MRIScene {
       opacity: 0.95
     });
     this.ceilingHudMesh = new THREE.Mesh(hudGeo, hudMat);
-    // Positioned high so it just barely touches the top of the 0.58m bore (y=1.83 apex) without clipping
-    this.ceilingHudMesh.position.set(0, 1.74, -0.32);
+    // Horizontal, facing straight down (-Y), clearing the 0.58m bore roof (y=1.798 at x=+-0.19)
+    this.ceilingHudMesh.position.set(0, 1.73, -0.35);
     this.ceilingHudMesh.rotation.order = 'YXZ';
     this.ceilingHudMesh.rotation.y = Math.PI;
-    this.ceilingHudMesh.rotation.x = Math.PI * 0.38;
+    this.ceilingHudMesh.rotation.x = Math.PI / 2;
     this.scene.add(this.ceilingHudMesh);
 
     this.updateCeilingHUD({
@@ -660,9 +660,16 @@ export class MRIScene {
 
   _animate(time) {
     const t = time * 0.001;
+    const dt = this._lastTime ? Math.min(0.05, t - this._lastTime) : 0.016;
+    this._lastTime = t;
 
-    // Smooth, gentle bed glide (~6.5s full travel)
-    this.tableSlideProgress += (this.tableSlideTarget - this.tableSlideProgress) * 0.013;
+    // Frame-rate independent slow bed glide (~10 seconds full travel on 60Hz/90Hz/120Hz)
+    const speed = 0.1;
+    if (this.tableSlideProgress < this.tableSlideTarget) {
+      this.tableSlideProgress = Math.min(this.tableSlideTarget, this.tableSlideProgress + speed * dt);
+    } else if (this.tableSlideProgress > this.tableSlideTarget) {
+      this.tableSlideProgress = Math.max(this.tableSlideTarget, this.tableSlideProgress - speed * dt);
+    }
     this.tableGroup.position.z = THREE.MathUtils.lerp(1.45, 0.15, this.tableSlideProgress);
 
     this.postureCurrent += (this.postureTarget - this.postureCurrent) * 0.045;
