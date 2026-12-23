@@ -1,7 +1,5 @@
-// Hybrid MRI Audio Engine:
-// - Real staged CC0 / Sonniss audio buffers for calming ambient chimes & UI clicks
-// - Procedural MRI pulse sequences (knocking, woodpecker, fast gradient beeps)
-// - Real-time Ear Protection low-pass filter + volume control
+// Procedural Web Audio API synthesizer for realistic, kid-safe MRI sounds.
+// No external audio files required — works offline and on GitHub Pages.
 
 export class MRIAudioEngine {
   constructor() {
@@ -14,10 +12,6 @@ export class MRIAudioEngine {
     this._loopTimer = null;
     this._idleNodes = [];
     this._stepIndex = 0;
-
-    this._buffers = {};
-    this._ambientSource = null;
-    this._ambientGain = null;
   }
 
   ensureContext() {
@@ -35,27 +29,10 @@ export class MRIAudioEngine {
 
       this.headphoneFilter.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
-
-      this._preloadBuffers();
     }
 
     if (this.ctx.state === 'suspended') {
       this.ctx.resume();
-    }
-  }
-
-  async _preloadBuffers() {
-    const files = {
-      chimes: './assets/audio/Bluezone_BC0273_eternity_synth_chimes_texture_001.wav',
-      click: './assets/audio/click_001.ogg'
-    };
-    for (const [key, url] of Object.entries(files)) {
-      try {
-        const res = await fetch(url);
-        if (!res.ok) continue;
-        const arr = await res.arrayBuffer();
-        this._buffers[key] = await this.ctx.decodeAudioData(arr);
-      } catch (_) {}
     }
   }
 
@@ -78,46 +55,6 @@ export class MRIAudioEngine {
       this.headphoneFilter.frequency.setTargetAtTime(this.headphonesOn ? 520 : 18000, now, 0.08);
       this.masterGain.gain.setTargetAtTime(this._effectiveGain(), now, 0.08);
     }
-  }
-
-  startAmbientChimes() {
-    this.ensureContext();
-    if (this._ambientSource || !this._buffers.chimes) return;
-    const src = this.ctx.createBufferSource();
-    src.buffer = this._buffers.chimes;
-    src.loop = true;
-
-    const gain = this.ctx.createGain();
-    gain.gain.value = 0.16;
-
-    src.connect(gain);
-    gain.connect(this.ctx.destination);
-    src.start();
-    this._ambientSource = src;
-    this._ambientGain = gain;
-  }
-
-  stopAmbientChimes() {
-    if (this._ambientSource) {
-      try {
-        this._ambientSource.stop();
-        this._ambientSource.disconnect();
-      } catch (_) {}
-      this._ambientSource = null;
-      this._ambientGain = null;
-    }
-  }
-
-  playClick() {
-    this.ensureContext();
-    if (!this._buffers.click) return;
-    const src = this.ctx.createBufferSource();
-    src.buffer = this._buffers.click;
-    const gain = this.ctx.createGain();
-    gain.gain.value = 0.3;
-    src.connect(gain);
-    gain.connect(this.ctx.destination);
-    src.start();
   }
 
   setMode(mode) {

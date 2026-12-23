@@ -1,7 +1,7 @@
 {
   "target_dir": "/Users/rileystudio/Documents/antigravity/MRI Sim WEBXR/assets",
   "public_url_prefix": "./assets",
-  "staged_count": 6,
+  "staged_count": 10,
   "missing": [],
   "assets": [
     {
@@ -135,32 +135,105 @@
       "web_url": "./assets/audio/click_001.ogg",
       "textures": [],
       "audio_format": null
+    },
+    {
+      "requested": "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseClosedWide.glb",
+      "id": "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseClosedWide.glb",
+      "name": "bookcaseClosedWide",
+      "pack_id": "KENNEY_Furniture_Kit",
+      "pack_name": "KENNEY - Furniture Kit",
+      "creator": "Kenney",
+      "pack_creator": "Kenney",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "attribution_required": false,
+      "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "sub_mesh_filter": null,
+      "category": "props",
+      "rig_id": null,
+      "staged_rel_path": "models/bookcaseClosedWide.glb",
+      "staged_abs_path": "/Users/rileystudio/Documents/antigravity/MRI Sim WEBXR/assets/models/bookcaseClosedWide.glb",
+      "web_url": "./assets/models/bookcaseClosedWide.glb",
+      "textures": [],
+      "audio_format": null
+    },
+    {
+      "requested": "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseOpenLow.glb",
+      "id": "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseOpenLow.glb",
+      "name": "bookcaseOpenLow",
+      "pack_id": "KENNEY_Furniture_Kit",
+      "pack_name": "KENNEY - Furniture Kit",
+      "creator": "Kenney",
+      "pack_creator": "Kenney",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "attribution_required": false,
+      "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "sub_mesh_filter": null,
+      "category": "props",
+      "rig_id": null,
+      "staged_rel_path": "models/bookcaseOpenLow.glb",
+      "staged_abs_path": "/Users/rileystudio/Documents/antigravity/MRI Sim WEBXR/assets/models/bookcaseOpenLow.glb",
+      "web_url": "./assets/models/bookcaseOpenLow.glb",
+      "textures": [],
+      "audio_format": null
+    },
+    {
+      "requested": "KENNEY_Furniture_Kit::Models/GLTF format/sideTableDrawers.glb",
+      "id": "KENNEY_Furniture_Kit::Models/GLTF format/sideTableDrawers.glb",
+      "name": "sideTableDrawers",
+      "pack_id": "KENNEY_Furniture_Kit",
+      "pack_name": "KENNEY - Furniture Kit",
+      "creator": "Kenney",
+      "pack_creator": "Kenney",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "attribution_required": false,
+      "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "sub_mesh_filter": null,
+      "category": "props",
+      "rig_id": null,
+      "staged_rel_path": "models/sideTableDrawers.glb",
+      "staged_abs_path": "/Users/rileystudio/Documents/antigravity/MRI Sim WEBXR/assets/models/sideTableDrawers.glb",
+      "web_url": "./assets/models/sideTableDrawers.glb",
+      "textures": [],
+      "audio_format": null
+    },
+    {
+      "requested": "KENNEY_Furniture_Kit::Models/GLTF format/lampRoundFloor.glb",
+      "id": "KENNEY_Furniture_Kit::Models/GLTF format/lampRoundFloor.glb",
+      "name": "lampRoundFloor",
+      "pack_id": "KENNEY_Furniture_Kit",
+      "pack_name": "KENNEY - Furniture Kit",
+      "creator": "Kenney",
+      "pack_creator": "Kenney",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "attribution_required": false,
+      "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "sub_mesh_filter": null,
+      "category": "props",
+      "rig_id": null,
+      "staged_rel_path": "models/lampRoundFloor.glb",
+      "staged_abs_path": "/Users/rileystudio/Documents/antigravity/MRI Sim WEBXR/assets/models/lampRoundFloor.glb",
+      "web_url": "./assets/models/lampRoundFloor.glb",
+      "textures": [],
+      "audio_format": null
     }
   ],
-  "credits_json_path": "C:/Users/jlblo/AppData/Local/Temp/remote_stage_9mm9uq3c/ASSET_CREDITS.json",
-  "credits_markdown_path": "C:/Users/jlblo/AppData/Local/Temp/remote_stage_9mm9uq3c/ASSET_CREDITS.md",
+  "credits_json_path": "C:/Users/jlblo/AppData/Local/Temp/remote_stage_w3a8upzl/ASSET_CREDITS.json",
+  "credits_markdown_path": "C:/Users/jlblo/AppData/Local/Temp/remote_stage_w3a8upzl/ASSET_CREDITS.md",
   "in_game_credits_lines": [
-    "BluezoneCorp (via Sonniss #GameAudioGDC) (https://sonniss.com/gameaudiogdc) \u2014 SONNISS - #GameAudioGDC 2023 Bundle (Part 7) [Sonniss #GameAudioGDC Royalty-Free]",
-    "Kenney (https://kenney.nl/assets/furniture-kit) \u2014 KENNEY - Furniture Kit, KENNEY - Interface Sounds [CC0 1.0 Universal (Public Domain)]"
+    "Kenney (https://kenney.nl/assets/furniture-kit) \u2014 KENNEY - Furniture Kit [CC0 1.0 Universal (Public Domain)]"
   ],
   "credits_by_creator": [
-    {
-      "creator": "BluezoneCorp (via Sonniss #GameAudioGDC)",
-      "license": "Sonniss #GameAudioGDC Royalty-Free",
-      "attribution_required": false,
-      "asset_count": 1,
-      "packs": [
-        "SONNISS - #GameAudioGDC 2023 Bundle (Part 7)"
-      ]
-    },
     {
       "creator": "Kenney",
       "license": "CC0 1.0 Universal (Public Domain)",
       "attribution_required": false,
-      "asset_count": 5,
+      "asset_count": 4,
       "packs": [
-        "KENNEY - Furniture Kit",
-        "KENNEY - Interface Sounds"
+        "KENNEY - Furniture Kit"
       ]
     }
   ],

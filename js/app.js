@@ -41,7 +41,6 @@ const mriScene = new MRIScene(sceneContainer, {
       clearTimeout(phaseTimer);
       clearInterval(scanLoop);
       audio.stopScanSounds();
-      audio.stopAmbientChimes();
       state.started = false;
       setupScreen.classList.remove('hidden');
       btnResetOrientation.classList.add('hidden');
@@ -67,7 +66,6 @@ function resetToWaiting(customTitle, customSub) {
   clearTimeout(phaseTimer);
   clearInterval(scanLoop);
   audio.stopScanSounds();
-  audio.stopAmbientChimes();
 
   state.phase = 'waiting_lie_back';
   state.lieBackHoldMs = 0;
@@ -92,7 +90,6 @@ function resetToWaiting(customTitle, customSub) {
 function startExperience() {
   if (!state.started || state.phase !== 'waiting_lie_back') return;
   audio.ensureContext();
-  audio.startAmbientChimes();
 
   state.phase = 'sliding_in';
   mriScene.setLyingDown(true);
@@ -166,7 +163,6 @@ function startScanning() {
 function finishScanAndSlideOut() {
   state.phase = 'sliding_out';
   audio.stopScanSounds();
-  audio.stopAmbientChimes();
   audio.playSuccessChime();
   mriScene.setScanning(false);
   mriScene.setTableIn(false);
@@ -247,7 +243,6 @@ async function initWebXR() {
     if (!supported) return;
     btnEnterVR.classList.remove('hidden');
     btnEnterVR.addEventListener('click', async () => {
-      audio.playClick();
       if (state.vrSession) {
         await state.vrSession.end();
         state.vrSession = null;
@@ -270,14 +265,12 @@ async function initWebXR() {
 }
 
 btnStartSim.addEventListener('click', async () => {
-  audio.playClick();
   await enableGyroIfAvailable();
   enterSimUI();
   resetToWaiting();
 });
 
 btnResetOrientation.addEventListener('click', () => {
-  audio.playClick();
   mriScene.resetOrientation();
 });
 

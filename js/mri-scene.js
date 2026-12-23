@@ -46,10 +46,9 @@ export class MRIScene {
     this.renderer.xr.enabled = true;
     container.appendChild(this.renderer.domElement);
 
-    // Apply Executable Style Contract lighting, toneMapping, and sky/ground bounce
     applyRenderStyle(this.renderer, this.scene);
     this.scene.background = new THREE.Color(0xdbe7f6);
-    this.scene.fog = new THREE.Fog(0xdbe7f6, 9, 20);
+    this.scene.fog = new THREE.Fog(0xdbe7f6, 10, 22);
 
     this.tableSlideProgress = 0;
     this.tableSlideTarget = 0;
@@ -60,6 +59,8 @@ export class MRIScene {
     this._gyroQuat = new THREE.Quaternion();
     this._gyroYawOffset = null;
     this._lastAlpha = 0;
+    this._vrOffsetX = 0;
+    this._vrOffsetZ = 0;
     this._forwardVec = new THREE.Vector3();
 
     this._buildRoom();
@@ -76,59 +77,124 @@ export class MRIScene {
   _buildRoom() {
     const room = new THREE.Group();
 
+    // Warm wood-tone hospital vinyl floor
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(12, 12),
-      new THREE.MeshStandardMaterial({ color: 0xe6ccb2, roughness: 0.85 })
+      new THREE.PlaneGeometry(9.2, 8.6),
+      new THREE.MeshStandardMaterial({ color: 0xdec2a3, roughness: 0.82 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     room.add(floor);
 
+    // Soft blue pathway rug under the MRI bed
     const rug = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.8, 4.2),
-      new THREE.MeshStandardMaterial({ color: 0x90dbf4, roughness: 0.95 })
+      new THREE.PlaneGeometry(2.6, 4.4),
+      new THREE.MeshStandardMaterial({ color: 0x8ecae6, roughness: 0.95 })
     );
     rug.rotation.x = -Math.PI / 2;
-    rug.position.set(0, 0.005, 1.2);
+    rug.position.set(0, 0.005, 1.45);
     rug.receiveShadow = true;
     room.add(rug);
 
+    // Room walls (9m wide x 8.4m deep x 3.6m tall)
     this.wallMat = new THREE.MeshStandardMaterial({ color: 0xdbe7f6, roughness: 0.9 });
     const wallSpecs = [
-      { pos: [0, 2.25, -3.5], rotY: 0 },
-      { pos: [0, 2.25, 4.5], rotY: Math.PI },
-      { pos: [-4.5, 2.25, 0], rotY: Math.PI / 2 },
-      { pos: [4.5, 2.25, 0], rotY: -Math.PI / 2 }
+      { pos: [0, 1.8, -3.4], rotY: 0, w: 9.2 },
+      { pos: [0, 1.8, 4.8], rotY: Math.PI, w: 9.2 },
+      { pos: [-4.5, 1.8, 0.7], rotY: Math.PI / 2, w: 8.6 },
+      { pos: [4.5, 1.8, 0.7], rotY: -Math.PI / 2, w: 8.6 }
     ];
     for (const w of wallSpecs) {
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(12, 4.5), this.wallMat);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w.w, 3.6), this.wallMat);
       mesh.position.set(...w.pos);
       mesh.rotation.y = w.rotY;
       room.add(mesh);
     }
 
-    // Observation window on the front-left wall
-    const windowFrame = new THREE.Mesh(
-      new THREE.BoxGeometry(2.4, 1.2, 0.1),
-      new THREE.MeshStandardMaterial({ color: 0x4a5568 })
+    // Baseboard trim
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6 });
+    const trims = [
+      { pos: [0, 0.08, -3.38], size: [9.0, 0.16, 0.04] },
+      { pos: [0, 0.08, 4.78], size: [9.0, 0.16, 0.04] },
+      { pos: [-4.48, 0.08, 0.7], size: [0.04, 0.16, 8.4] },
+      { pos: [4.48, 0.08, 0.7], size: [0.04, 0.16, 8.4] }
+    ];
+    for (const tr of trims) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(...tr.size), trimMat);
+      m.position.set(...tr.pos);
+      room.add(m);
+    }
+
+    // Ceiling + calming pediatric LED skylight panel
+    const ceiling = new THREE.Mesh(
+      new THREE.PlaneGeometry(9.2, 8.6),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.95 })
     );
-    windowFrame.position.set(-1.6, 1.75, 4.42);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.set(0, 3.6, 0.7);
+    room.add(ceiling);
+
+    const skylight = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.4, 2.4),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+    );
+    skylight.rotation.x = Math.PI / 2;
+    skylight.position.set(0, 3.58, 1.4);
+    room.add(skylight);
+
+    // Control Room Observation Window (front-left wall, visible when sitting up)
+    const windowFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(2.5, 1.35, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4 })
+    );
+    windowFrame.position.set(-1.7, 1.7, 4.74);
     room.add(windowFrame);
 
     const windowGlass = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.2, 1.0),
+      new THREE.PlaneGeometry(2.25, 1.1),
       new THREE.MeshStandardMaterial({
         color: 0x1e293b,
         emissive: 0x3b82f6,
-        emissiveIntensity: 0.25,
-        roughness: 0.2
+        emissiveIntensity: 0.28,
+        roughness: 0.15
       })
     );
-    windowGlass.position.set(-1.6, 1.75, 4.36);
+    windowGlass.position.set(-1.7, 1.7, 4.67);
     windowGlass.rotation.y = Math.PI;
     room.add(windowGlass);
 
-    // Cheerful wall stars
+    // Door on front-right wall
+    const door = new THREE.Mesh(
+      new THREE.BoxGeometry(1.05, 2.15, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 })
+    );
+    door.position.set(2.4, 1.075, 4.76);
+    room.add(door);
+
+    // Cheerful framed wall murals (left & right walls)
+    const muralColors = [0x38bdf8, 0x34d399, 0xfbbf24];
+    [-1.2, 1.2].forEach((zPos, idx) => {
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 1.0, 1.4),
+        new THREE.MeshStandardMaterial({ color: 0xfef3c7 })
+      );
+      frame.position.set(-4.46, 1.75, zPos);
+      room.add(frame);
+
+      const art = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.24, 0.84),
+        new THREE.MeshStandardMaterial({
+          color: muralColors[idx],
+          emissive: muralColors[idx],
+          emissiveIntensity: 0.12
+        })
+      );
+      art.position.set(-4.42, 1.75, zPos);
+      art.rotation.y = Math.PI / 2;
+      room.add(art);
+    });
+
+    // Cheerful wall stars above observation window
     const colors = [0xffb703, 0x4cc9f0, 0xf72585, 0x06d6a0];
     for (let i = 0; i < 6; i++) {
       const star = new THREE.Mesh(
@@ -139,7 +205,7 @@ export class MRIScene {
           emissiveIntensity: 0.22
         })
       );
-      star.position.set(-1.8 + i * 0.72, 2.75 + (i % 2) * 0.25, 4.38);
+      star.position.set(-2.6 + i * 0.68, 2.78 + (i % 2) * 0.22, 4.72);
       room.add(star);
     }
 
@@ -153,24 +219,39 @@ export class MRIScene {
 
   async _loadStagedRoomProps() {
     const loader = new GLTFLoader();
+    // Normalize every model by its bounding box to real-world hospital meter heights
     const placements = [
-      // Parent / CCLS lounge chair beside the bed
-      { url: './assets/models/loungeChairRelax.glb', pos: [1.55, 0, 2.25], rotY: -2.2, scale: 1.45 },
+      // Parent / CCLS comfort corner (front-right of bed)
+      { url: './assets/models/loungeChairRelax.glb', pos: [1.85, 0, 2.65], rotY: -2.25, targetHeight: 0.85 },
+      { url: './assets/models/sideTableDrawers.glb', pos: [2.55, 0, 2.1], rotY: -Math.PI / 2, targetHeight: 0.58 },
+      { url: './assets/models/lampRoundFloor.glb', pos: [2.75, 0, 3.3], rotY: 0, targetHeight: 1.55 },
       // Potted plants in room corners
-      { url: './assets/models/pottedPlant.glb', pos: [-2.6, 0, 3.6], rotY: 0.4, scale: 1.5 },
-      { url: './assets/models/pottedPlant.glb', pos: [2.6, 0, 3.6], rotY: -0.6, scale: 1.5 },
-      // Tech / CCLS desk & chair near the front-right
-      { url: './assets/models/desk.glb', pos: [2.4, 0, 0.8], rotY: -Math.PI / 2, scale: 1.35 },
-      { url: './assets/models/chairDesk.glb', pos: [1.85, 0, 0.8], rotY: Math.PI / 2, scale: 1.35 }
+      { url: './assets/models/pottedPlant.glb', pos: [-3.7, 0, 4.1], rotY: 0.4, targetHeight: 1.15 },
+      { url: './assets/models/pottedPlant.glb', pos: [3.7, 0, 4.1], rotY: -0.6, targetHeight: 1.15 },
+      // Supply cabinets along right & left walls
+      { url: './assets/models/bookcaseClosedWide.glb', pos: [3.95, 0, -0.4], rotY: -Math.PI / 2, targetHeight: 1.65 },
+      { url: './assets/models/bookcaseOpenLow.glb', pos: [-3.95, 0, 2.6], rotY: Math.PI / 2, targetHeight: 0.85 },
+      // Tech / CCLS workstation
+      { url: './assets/models/desk.glb', pos: [-2.8, 0, 3.6], rotY: Math.PI, targetHeight: 0.76 },
+      { url: './assets/models/chairDesk.glb', pos: [-2.8, 0, 2.95], rotY: 0, targetHeight: 0.9 }
     ];
 
     for (const item of placements) {
       try {
         const gltf = await loader.loadAsync(item.url);
         const obj = gltf.scene;
-        obj.position.set(...item.pos);
+
+        // Measure unscaled bounds and normalize to real-world targetHeight
+        const box = new THREE.Box3().setFromObject(obj);
+        const size = box.getSize(new THREE.Vector3());
+        const scale = item.targetHeight / Math.max(size.y, 0.01);
+        obj.scale.setScalar(scale);
+
+        // Recompute bounds after scaling so base sits flush on y = 0
+        const scaledBox = new THREE.Box3().setFromObject(obj);
+        obj.position.set(item.pos[0], -scaledBox.min.y, item.pos[2]);
         obj.rotation.y = item.rotY;
-        obj.scale.setScalar(item.scale);
+
         obj.traverse((child) => {
           if (child.isMesh) {
             child.castShadow = true;
@@ -365,10 +446,10 @@ export class MRIScene {
     this.seatedTex = new THREE.CanvasTexture(this.seatedCanvas);
 
     this.seatedHudMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.9, 0.25),
+      new THREE.PlaneGeometry(0.95, 0.27),
       new THREE.MeshBasicMaterial({ map: this.seatedTex, transparent: true, opacity: 0.94 })
     );
-    this.seatedHudMesh.position.set(0, 1.48, 2.35);
+    this.seatedHudMesh.position.set(0, 1.55, 2.55);
     this.seatedHudMesh.rotation.y = Math.PI;
     this.scene.add(this.seatedHudMesh);
 
@@ -485,6 +566,10 @@ export class MRIScene {
       this.camera.getWorldDirection(this._forwardVec);
       const currentYaw = Math.atan2(this._forwardVec.x, this._forwardVec.z);
       this.cameraRig.rotation.y -= currentYaw;
+
+      // Recenter X/Z around the headset's local offset
+      this._vrOffsetX = -this.camera.position.x;
+      this._vrOffsetZ = -this.camera.position.z;
     }
   }
 
@@ -510,9 +595,11 @@ export class MRIScene {
     const headZ = this.tableGroup.position.z - 0.68;
 
     if (this.renderer.xr.isPresenting) {
-      this.cameraRig.position.set(0, -0.35, headZ + 0.12);
+      // Keep VR user's head comfortably above the 0.88m mattress when seated/lying
+      // local-floor y=0 is floor; +0.28m raises seated/lying head cleanly onto/above the pillow
+      this.cameraRig.position.set(this._vrOffsetX, 0.28, headZ + 0.15 + this._vrOffsetZ);
     } else {
-      const eyeY = THREE.MathUtils.lerp(1.42, 1.06, this.postureCurrent);
+      const eyeY = THREE.MathUtils.lerp(1.45, 1.08, this.postureCurrent);
       this.cameraRig.position.set(0, 0, 0);
       this.camera.position.set(0, eyeY, headZ + THREE.MathUtils.lerp(0.2, 0.0, this.postureCurrent));
 

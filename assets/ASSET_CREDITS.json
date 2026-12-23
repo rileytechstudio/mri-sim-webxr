@@ -1,8 +1,8 @@
 {
-  "project_name": "MRI Explorer",
+  "project_name": "assets",
   "target_dir": "/Users/rileystudio/Documents/antigravity/MRI Sim WEBXR/assets",
-  "updated_at": "2026-12-23T20:11:40Z",
-  "tracked_assets_count": 6,
+  "updated_at": "2026-12-23T20:21:52Z",
+  "tracked_assets_count": 10,
   "creators_count": 2,
   "packs_count": 3,
   "missing_identifiers": [],
@@ -48,6 +48,20 @@
       ],
       "assets": [
         {
+          "id": "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseClosedWide.glb",
+          "name": "bookcaseClosedWide",
+          "pack_id": "KENNEY_Furniture_Kit",
+          "category": "props",
+          "staged_rel_path": "models/bookcaseClosedWide.glb"
+        },
+        {
+          "id": "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseOpenLow.glb",
+          "name": "bookcaseOpenLow",
+          "pack_id": "KENNEY_Furniture_Kit",
+          "category": "props",
+          "staged_rel_path": "models/bookcaseOpenLow.glb"
+        },
+        {
           "id": "KENNEY_Furniture_Kit::Models/GLTF format/chairDesk.glb",
           "name": "chairDesk",
           "pack_id": "KENNEY_Furniture_Kit",
@@ -60,6 +74,13 @@
           "pack_id": "KENNEY_Furniture_Kit",
           "category": "props",
           "staged_rel_path": null
+        },
+        {
+          "id": "KENNEY_Furniture_Kit::Models/GLTF format/lampRoundFloor.glb",
+          "name": "lampRoundFloor",
+          "pack_id": "KENNEY_Furniture_Kit",
+          "category": "props",
+          "staged_rel_path": "models/lampRoundFloor.glb"
         },
         {
           "id": "KENNEY_Furniture_Kit::Models/GLTF format/loungeChairRelax.glb",
@@ -76,6 +97,13 @@
           "staged_rel_path": null
         },
         {
+          "id": "KENNEY_Furniture_Kit::Models/GLTF format/sideTableDrawers.glb",
+          "name": "sideTableDrawers",
+          "pack_id": "KENNEY_Furniture_Kit",
+          "category": "props",
+          "staged_rel_path": "models/sideTableDrawers.glb"
+        },
+        {
           "id": "KENNEY_Interface_Sounds::Audio/click_001.ogg",
           "name": "click_001",
           "pack_id": "KENNEY_Interface_Sounds",
@@ -89,7 +117,7 @@
           "pack_name": "KENNEY - Furniture Kit",
           "source_url": "https://kenney.nl/assets/furniture-kit",
           "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
-          "asset_count": 4
+          "asset_count": 8
         },
         {
           "pack_id": "KENNEY_Interface_Sounds",
@@ -99,7 +127,7 @@
           "asset_count": 1
         }
       ],
-      "asset_count": 5
+      "asset_count": 9
     }
   ],
   "by_pack": [
@@ -121,7 +149,7 @@
       "attribution_required": false,
       "source_url": "https://kenney.nl/assets/furniture-kit",
       "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
-      "asset_count": 4
+      "asset_count": 8
     },
     {
       "pack_id": "KENNEY_Interface_Sounds",
@@ -136,6 +164,62 @@
   ],
   "companion_paths": [],
   "assets": {
+    "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseClosedWide.glb": {
+      "id": "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseClosedWide.glb",
+      "name": "bookcaseClosedWide",
+      "pack_id": "KENNEY_Furniture_Kit",
+      "pack_name": "KENNEY - Furniture Kit",
+      "category": "props",
+      "creator": "Kenney",
+      "pack_creator": "Kenney",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "attribution_required": false,
+      "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "staged_rel_path": "models/bookcaseClosedWide.glb"
+    },
+    "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseOpenLow.glb": {
+      "id": "KENNEY_Furniture_Kit::Models/GLTF format/bookcaseOpenLow.glb",
+      "name": "bookcaseOpenLow",
+      "pack_id": "KENNEY_Furniture_Kit",
+      "pack_name": "KENNEY - Furniture Kit",
+      "category": "props",
+      "creator": "Kenney",
+      "pack_creator": "Kenney",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "attribution_required": false,
+      "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "staged_rel_path": "models/bookcaseOpenLow.glb"
+    },
+    "KENNEY_Furniture_Kit::Models/GLTF format/sideTableDrawers.glb": {
+      "id": "KENNEY_Furniture_Kit::Models/GLTF format/sideTableDrawers.glb",
+      "name": "sideTableDrawers",
+      "pack_id": "KENNEY_Furniture_Kit",
+      "pack_name": "KENNEY - Furniture Kit",
+      "category": "props",
+      "creator": "Kenney",
+      "pack_creator": "Kenney",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "attribution_required": false,
+      "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "staged_rel_path": "models/sideTableDrawers.glb"
+    },
+    "KENNEY_Furniture_Kit::Models/GLTF format/lampRoundFloor.glb": {
+      "id": "KENNEY_Furniture_Kit::Models/GLTF format/lampRoundFloor.glb",
+      "name": "lampRoundFloor",
+      "pack_id": "KENNEY_Furniture_Kit",
+      "pack_name": "KENNEY - Furniture Kit",
+      "category": "props",
+      "creator": "Kenney",
+      "pack_creator": "Kenney",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "attribution_required": false,
+      "attribution_text": "Furniture Kit by Kenney (https://kenney.nl) \u2014 CC0 1.0 Public Domain",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "staged_rel_path": "models/lampRoundFloor.glb"
+    },
     "KENNEY_Furniture_Kit::Models/GLTF format/pottedPlant.glb": {
       "id": "KENNEY_Furniture_Kit::Models/GLTF format/pottedPlant.glb",
       "name": "pottedPlant",
