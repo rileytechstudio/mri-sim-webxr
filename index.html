@@ -20,107 +20,71 @@
   <!-- Fullscreen 3D / WebXR Canvas -->
   <div id="scene-container" aria-label="First-Person MRI Experience"></div>
 
-  <!-- Minimal Top Bar -->
-  <header class="top-bar">
-    <div class="brand">
-      <span class="brand-badge" aria-hidden="true">🛸</span>
-      <span class="brand-title">MRI Explorer</span>
-    </div>
+  <!-- Pre-Start CCLS Setup Page (Hidden once simulation starts) -->
+  <main id="setup-screen" class="setup-screen">
+    <section class="setup-card" aria-label="CCLS Session Setup">
+      <div class="setup-header">
+        <span class="brand-badge" aria-hidden="true">🛸</span>
+        <div>
+          <h1>MRI Explorer</h1>
+          <p>Child Life First-Person Prep Setup</p>
+        </div>
+      </div>
 
-    <div class="top-actions">
-      <button id="btn-enter-vr" class="pill-btn primary-vr hidden" type="button">
-        <span aria-hidden="true">🥽</span> Enter VR
-      </button>
-      <button id="btn-settings" class="icon-btn" type="button" aria-label="CCLS Settings & Guide" title="CCLS Settings & Guide">
-        ⚙️
-      </button>
-    </div>
-  </header>
+      <div class="setup-fields">
+        <div class="setting-row">
+          <label for="scan-duration">Practice Scan Length</label>
+          <select id="scan-duration" class="ctrl-select">
+            <option value="15">15 seconds (Quick)</option>
+            <option value="25" selected>25 seconds (Standard)</option>
+            <option value="45">45 seconds (Extended)</option>
+          </select>
+        </div>
 
-  <!-- Center Gentle Prompt (Minimal 2D HUD for iPad / Pre-VR) -->
-  <main id="phase-hud" class="phase-hud" aria-live="polite">
-    <div id="phase-card" class="phase-card">
-      <div id="phase-badge" class="phase-badge">Ready</div>
-      <h1 id="phase-title">Sit on the Bed &amp; Lay Back</h1>
-      <p id="phase-desc">
-        Put on your headset (or hold the iPad), then lay back on the pillow to start your space ride into the MRI camera.
+        <div class="setting-row">
+          <label for="theme-select">Tunnel Theme</label>
+          <select id="theme-select" class="ctrl-select">
+            <option value="space" selected>🌌 Space Stars</option>
+            <option value="ocean">🐠 Calm Ocean</option>
+            <option value="cozy">🧸 Cozy Warm</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="volume-slider">MRI Sound Volume (<span id="volume-pct">50%</span>)</label>
+          <input id="volume-slider" type="range" min="0" max="100" value="50">
+        </div>
+
+        <div class="setting-row">
+          <label for="toggle-headphones">Ear Protection (Softens Sound)</label>
+          <input id="toggle-headphones" type="checkbox">
+        </div>
+
+        <div class="setting-row">
+          <label for="toggle-auto-lieback">Auto-Start When Lying Back (VR/Gyro)</label>
+          <input id="toggle-auto-lieback" type="checkbox" checked>
+        </div>
+      </div>
+
+      <p class="setup-tip">
+        Configure these settings first, then start the session and hand the device to the child. They simply <strong>lay back</strong> to begin, watch the ceiling display for stillness feedback, and <strong>sit up</strong> when finished.
       </p>
 
-      <!-- Stillness Progress Meter (shown during scan) -->
-      <div id="scan-meter" class="scan-meter hidden">
-        <div class="meter-track">
-          <div id="meter-fill" class="meter-fill"></div>
-        </div>
-        <div class="meter-meta">
-          <span id="stillness-label">Super Still! ✨</span>
-          <span id="scan-timer">25s</span>
-        </div>
-      </div>
-
-      <div class="phase-actions">
-        <button id="btn-primary-action" class="pill-btn primary-action" type="button">
-          🛏️ Lay Back &amp; Start
+      <div class="setup-actions">
+        <button id="btn-start-sim" class="pill-btn primary-action" type="button">
+          ▶️ Start Session
+        </button>
+        <button id="btn-enter-vr" class="pill-btn primary-vr hidden" type="button">
+          🥽 Enter VR &amp; Start
         </button>
       </div>
-    </div>
+    </section>
   </main>
 
-  <!-- Discreet Squeeze Ball (Patient Control) -->
-  <button id="btn-squeeze-ball" class="squeeze-ball-btn hidden" type="button" aria-label="I Need a Break: Pause and slide out">
-    <span aria-hidden="true">🔴</span> I Need a Break
+  <!-- Only UI visible during the simulation: small Reset Orientation button -->
+  <button id="btn-reset-orientation" class="reset-ori-btn hidden" type="button" aria-label="Reset Orientation" title="Reset Orientation">
+    🧭 Reset View
   </button>
-
-  <!-- CCLS Settings & Guide Modal -->
-  <dialog id="settings-dialog" class="modal-dialog">
-    <div class="modal-header">
-      <h2>🩺 CCLS Controls &amp; Guide</h2>
-      <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Close">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="setting-row">
-        <label for="scan-duration">Practice Scan Length</label>
-        <select id="scan-duration" class="ctrl-select">
-          <option value="15">15 seconds (Quick)</option>
-          <option value="25" selected>25 seconds (Standard)</option>
-          <option value="45">45 seconds (Extended)</option>
-        </select>
-      </div>
-
-      <div class="setting-row">
-        <label for="theme-select">Tunnel Theme</label>
-        <select id="theme-select" class="ctrl-select">
-          <option value="space" selected>🌌 Space Stars</option>
-          <option value="ocean">🐠 Calm Ocean</option>
-          <option value="cozy">🧸 Cozy Warm</option>
-        </select>
-      </div>
-
-      <div class="setting-row">
-        <label for="volume-slider">MRI Sound Volume (<span id="volume-pct">50%</span>)</label>
-        <input id="volume-slider" type="range" min="0" max="100" value="50">
-      </div>
-
-      <div class="setting-row">
-        <label for="toggle-headphones">Ear Protection (Softens Sound)</label>
-        <input id="toggle-headphones" type="checkbox">
-      </div>
-
-      <div class="setting-row">
-        <label for="toggle-auto-lieback">Auto-Start When Lying Back (VR/Gyro)</label>
-        <input id="toggle-auto-lieback" type="checkbox" checked>
-      </div>
-
-      <hr class="divider">
-
-      <section class="guide-notes">
-        <h3>How It Works</h3>
-        <ul>
-          <li><strong>Meta Quest:</strong> Tap <strong>🥽 Enter VR</strong>, have the child sit on a bed or chair, and simply <strong>lay back</strong>. The simulator detects when they look up/lie back and automatically glides them into the bore, plays the scan sequence, shows real-time stillness feedback on the ceiling above them, and slides them back out to sit up.</li>
-          <li><strong>iPad:</strong> Tap <strong>🛏️ Lay Back &amp; Start</strong> (accepting motion/gyro access if prompted) and tilt/lay back with the iPad to look up into the tunnel.</li>
-        </ul>
-      </section>
-    </div>
-  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>

@@ -1,14 +1,11 @@
 :root {
-  --bg-glass: rgba(15, 22, 38, 0.72);
-  --bg-solid: #141c30;
+  --bg-glass: rgba(15, 22, 38, 0.84);
   --border-glass: rgba(255, 255, 255, 0.16);
   --text-main: #f4f7ff;
   --text-muted: #b8c4e0;
   --accent: #4cc9f0;
   --accent-strong: #3a86ff;
   --success: #06d6a0;
-  --warm: #ffb703;
-  --danger: #ef476f;
   --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -42,228 +39,62 @@ html, body {
   display: none !important;
 }
 
-/* Minimal Top Bar */
-.top-bar {
+/* Pre-Start Setup Screen */
+.setup-screen {
   position: fixed;
-  top: max(14px, env(safe-area-inset-top));
-  left: max(14px, env(safe-area-inset-left));
-  right: max(14px, env(safe-area-inset-right));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 13, 26, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 20;
-  pointer-events: none;
 }
 
-.top-bar > * {
-  pointer-events: auto;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
+.setup-card {
+  width: min(480px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
   background: var(--bg-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-glass);
-  font-weight: 700;
-  font-size: 0.95rem;
+  border-radius: 24px;
+  padding: 22px 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.top-actions {
+.setup-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
-.pill-btn, .icon-btn, .ctrl-select {
-  font-family: var(--font);
-  border: 1px solid var(--border-glass);
-  background: var(--bg-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--text-main);
-  border-radius: 999px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: transform 0.12s ease, opacity 0.15s ease;
+.brand-badge {
+  font-size: 2rem;
+  line-height: 1;
 }
 
-.pill-btn {
-  padding: 10px 18px;
-  min-height: 44px;
-  font-size: 0.95rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.setup-header h1 {
+  margin: 0;
+  font-size: 1.3rem;
 }
 
-.pill-btn:active {
-  transform: scale(0.96);
-}
-
-.pill-btn.primary-vr {
-  background: linear-gradient(135deg, var(--accent-strong), #7209b7);
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.pill-btn.primary-action {
-  background: linear-gradient(135deg, #06d6a0, #118ab2);
-  color: #06131c;
-  border-color: rgba(255, 255, 255, 0.35);
-  font-size: 1rem;
-  padding: 12px 24px;
-}
-
-.icon-btn {
-  width: 44px;
-  height: 44px;
-  font-size: 1.15rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Center/Bottom Minimal Phase Prompt */
-.phase-hud {
-  position: fixed;
-  bottom: max(22px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(460px, calc(100vw - 28px));
-  z-index: 15;
-  pointer-events: none;
-}
-
-.phase-card {
-  pointer-events: auto;
-  background: var(--bg-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-glass);
-  border-radius: 22px;
-  padding: 18px 20px;
-  text-align: center;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
-}
-
-.phase-badge {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  margin-bottom: 6px;
-}
-
-.phase-card h1 {
-  margin: 0 0 6px;
-  font-size: 1.2rem;
-}
-
-.phase-card p {
-  margin: 0 0 14px;
-  font-size: 0.9rem;
-  line-height: 1.45;
+.setup-header p {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 
-/* Stillness Progress Meter */
-.scan-meter {
-  margin: 10px 0 14px;
-}
-
-.meter-track {
-  width: 100%;
-  height: 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  overflow: hidden;
-}
-
-.meter-fill {
-  width: 0%;
-  height: 100%;
-  background: var(--success);
-  border-radius: 999px;
-  transition: width 0.25s linear, background-color 0.2s ease;
-}
-
-.meter-meta {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.phase-actions {
-  display: flex;
-  justify-content: center;
-}
-
-/* Discreet Squeeze Ball */
-.squeeze-ball-btn {
-  position: fixed;
-  top: calc(max(14px, env(safe-area-inset-top)) + 56px);
-  right: max(14px, env(safe-area-inset-right));
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(217, 4, 41, 0.88);
-  color: #fff;
-  font-family: var(--font);
-  font-weight: 700;
-  font-size: 0.88rem;
-  cursor: pointer;
-  z-index: 20;
-  box-shadow: 0 6px 20px rgba(217, 4, 41, 0.4);
-}
-
-/* Settings Modal */
-.modal-dialog {
-  border: 1px solid var(--border-glass);
-  border-radius: 20px;
-  background: var(--bg-solid);
-  color: var(--text-main);
-  padding: 0;
-  width: min(500px, calc(100vw - 28px));
-  max-height: 85vh;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-}
-
-.modal-dialog::backdrop {
-  background: rgba(4, 8, 18, 0.7);
-  backdrop-filter: blur(4px);
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border-glass);
-}
-
-.modal-header h2 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-
-.modal-body {
-  padding: 16px 18px 20px;
-  overflow-y: auto;
+.setup-fields {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  font-size: 0.9rem;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-glass);
+  border-bottom: 1px solid var(--border-glass);
 }
 
 .setting-row {
@@ -271,10 +102,11 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  font-size: 0.92rem;
 }
 
 .setting-row input[type="range"] {
-  width: 150px;
+  width: 145px;
   accent-color: var(--accent);
 }
 
@@ -285,31 +117,81 @@ html, body {
 }
 
 .ctrl-select {
+  font-family: var(--font);
+  border: 1px solid var(--border-glass);
+  background: #1d2945;
+  color: var(--text-main);
   padding: 8px 12px;
   border-radius: 10px;
-  background: #1d2945;
   font-size: 0.88rem;
+  font-weight: 600;
 }
 
-.divider {
-  border: none;
-  border-top: 1px solid var(--border-glass);
-  margin: 4px 0;
-}
-
-.guide-notes h3 {
-  margin: 0 0 6px;
-  font-size: 0.95rem;
-  color: var(--accent);
-}
-
-.guide-notes ul {
+.setup-tip {
   margin: 0;
-  padding-left: 18px;
+  font-size: 0.84rem;
+  line-height: 1.45;
   color: var(--text-muted);
-  line-height: 1.48;
 }
 
-.guide-notes li {
-  margin-bottom: 6px;
+.setup-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  flex: 1;
+  min-width: 160px;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-family: var(--font);
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s ease;
+}
+
+.pill-btn:active {
+  transform: scale(0.96);
+}
+
+.pill-btn.primary-action {
+  background: linear-gradient(135deg, #06d6a0, #118ab2);
+  color: #06131c;
+}
+
+.pill-btn.primary-vr {
+  background: linear-gradient(135deg, var(--accent-strong), #7209b7);
+  color: #fff;
+}
+
+/* Minimal In-Sim Reset Orientation Button */
+.reset-ori-btn {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 22, 38, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(244, 247, 255, 0.85);
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 15;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.reset-ori-btn:active {
+  transform: scale(0.95);
 }

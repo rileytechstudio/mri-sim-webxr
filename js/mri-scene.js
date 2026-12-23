@@ -58,12 +58,15 @@ export class MRIScene {
     this.isScanning = false;
     this.gyroEnabled = false;
     this._gyroQuat = new THREE.Quaternion();
+    this._gyroYawOffset = null;
+    this._lastAlpha = 0;
     this._forwardVec = new THREE.Vector3();
 
     this._buildLights();
     this._buildRoom();
     this._buildMRIScanner();
     this._buildCeilingHUD();
+    this._buildSeatedHUD();
     this._bindVRControllers();
     this._bindEvents();
 
@@ -334,6 +337,53 @@ export class MRIScene {
     this.hudTex.needsUpdate = true;
   }
 
+  _buildSeatedHUD() {
+    this.seatedCanvas = document.createElement('canvas');
+    this.seatedCanvas.width = 640;
+    this.seatedCanvas.height = 180;
+    this.seatedCtx = this.seatedCanvas.getContext('2d');
+    this.seatedTex = new THREE.CanvasTexture(this.seatedCanvas);
+
+    this.seatedHudMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.9, 0.25),
+      new THREE.MeshBasicMaterial({ map: this.seatedTex, transparent: true, opacity: 0.94 })
+    );
+    // Floating gently in front of the seated child (looking toward +Z)
+    this.seatedHudMesh.position.set(0, 1.48, 2.35);
+    this.seatedHudMesh.rotation.y = Math.PI;
+    this.scene.add(this.seatedHudMesh);
+
+    this.updateSeatedHUD('Sit on the Bed & Lay Back', 'Lay back on the pillow to start');
+  }
+
+  updateSeatedHUD(title, sub, visible = true) {
+    this.seatedHudMesh.visible = visible;
+    if (!visible) return;
+    const ctx = this.seatedCtx;
+    const w = this.seatedCanvas.width;
+    const h = this.seatedCanvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(15, 22, 38, 0.85)';
+    ctx.beginPath();
+    ctx.roundRect(8, 8, w - 16, h - 16, 26);
+    ctx.fill();
+    ctx.strokeStyle = '#4cc9f0';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, w / 2, 74);
+
+    ctx.fillStyle = '#b8c4e0';
+    ctx.font = '24px system-ui, sans-serif';
+    ctx.fillText(sub, w / 2, 124);
+
+    this.seatedTex.needsUpdate = true;
+  }
+
   _bindVRControllers() {
     for (let i = 0; i < 2; i++) {
       const controller = this.renderer.xr.getController(i);
@@ -392,9 +442,14 @@ export class MRIScene {
 
   updateGyroOrientation(alpha, beta, gamma) {
     if (!this.gyroEnabled) return;
+    this._lastAlpha = alpha;
+    if (this._gyroYawOffset === null) {
+      this._gyroYawOffset = alpha - 180;
+    }
+    const adjustedAlpha = alpha - this._gyroYawOffset;
     const euler = new THREE.Euler(
       THREE.MathUtils.degToRad(beta),
-      THREE.MathUtils.degToRad(alpha),
+      THREE.MathUtils.degToRad(adjustedAlpha),
       -THREE.MathUtils.degToRad(gamma),
       'YXZ'
     );
@@ -402,6 +457,19 @@ export class MRIScene {
     const q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
     this._gyroQuat.multiply(q1);
     this.camera.quaternion.copy(this._gyroQuat);
+  }
+
+  resetOrientation() {
+    if (this.gyroEnabled) {
+      // Recenter so current iPad facing direction looks straight ahead (+Z)
+      this._gyroYawOffset = this._lastAlpha - 180;
+    }
+    if (this.renderer.xr.isPresenting) {
+      // Align VR rig yaw so current head facing direction looks straight ahead (+Z)
+      this.camera.getWorldDirection(this._forwardVec);
+      const currentYaw = Math.atan2(this._forwardVec.x, this._forwardVec.z);
+      this.cameraRig.rotation.y -= currentYaw;
+    }
   }
 
   // Returns how strongly the user is looking upward (1.0 = straight up at ceiling, 0.0 = level)

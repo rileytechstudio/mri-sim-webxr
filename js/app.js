@@ -5,7 +5,8 @@ import { MRIScene } from './mri-scene.js';
 const audio = new MRIAudioEngine();
 
 const state = {
-  phase: 'waiting_lie_back', // waiting_lie_back | sliding_in | scanning | sliding_out | sit_up | complete
+  started: false,
+  phase: 'waiting_lie_back', // waiting_lie_back | sliding_in | scanning | sliding_out | sit_up
   scanDuration: 25,
   scanElapsed: 0,
   autoLieBack: true,
@@ -19,21 +20,10 @@ const prevQuat = new THREE.Quaternion();
 
 // DOM
 const sceneContainer = document.getElementById('scene-container');
+const setupScreen = document.getElementById('setup-screen');
+const btnStartSim = document.getElementById('btn-start-sim');
 const btnEnterVR = document.getElementById('btn-enter-vr');
-const btnSettings = document.getElementById('btn-settings');
-const settingsDialog = document.getElementById('settings-dialog');
-const btnCloseSettings = document.getElementById('btn-close-settings');
-
-const phaseBadge = document.getElementById('phase-badge');
-const phaseTitle = document.getElementById('phase-title');
-const phaseDesc = document.getElementById('phase-desc');
-const btnPrimaryAction = document.getElementById('btn-primary-action');
-const btnSqueezeBall = document.getElementById('btn-squeeze-ball');
-
-const scanMeter = document.getElementById('scan-meter');
-const meterFill = document.getElementById('meter-fill');
-const stillnessLabel = document.getElementById('stillness-label');
-const scanTimer = document.getElementById('scan-timer');
+const btnResetOrientation = document.getElementById('btn-reset-orientation');
 
 const scanDurationSelect = document.getElementById('scan-duration');
 const themeSelect = document.getElementById('theme-select');
@@ -45,9 +35,17 @@ const toggleAutoLieBack = document.getElementById('toggle-auto-lieback');
 const mriScene = new MRIScene(sceneContainer, {
   onVRSessionChange: (inVR) => {
     state.inVR = inVR;
-    btnEnterVR.textContent = inVR ? '🥽 Exit VR' : '🥽 Enter VR';
     if (inVR) {
+      enterSimUI();
       resetToWaiting();
+    } else {
+      // Exiting VR returns to setup screen
+      clearTimeout(phaseTimer);
+      clearInterval(scanLoop);
+      audio.stopScanSounds();
+      state.started = false;
+      setupScreen.classList.remove('hidden');
+      btnResetOrientation.classList.add('hidden');
     }
   },
   onSqueezeVR: () => {
@@ -60,17 +58,13 @@ const mriScene = new MRIScene(sceneContainer, {
 let phaseTimer = null;
 let scanLoop = null;
 
-function setPhaseUI({ badge, title, desc, showButton, buttonText, showMeter, showSqueeze }) {
-  phaseBadge.textContent = badge;
-  phaseTitle.textContent = title;
-  phaseDesc.textContent = desc;
-  btnPrimaryAction.classList.toggle('hidden', !showButton);
-  if (buttonText) btnPrimaryAction.textContent = buttonText;
-  scanMeter.classList.toggle('hidden', !showMeter);
-  btnSqueezeBall.classList.toggle('hidden', !showSqueeze);
+function enterSimUI() {
+  state.started = true;
+  setupScreen.classList.add('hidden');
+  btnResetOrientation.classList.remove('hidden');
 }
 
-function resetToWaiting(customDesc) {
+function resetToWaiting(customTitle, customSub) {
   clearTimeout(phaseTimer);
   clearInterval(scanLoop);
   audio.stopScanSounds();
@@ -81,50 +75,35 @@ function resetToWaiting(customDesc) {
   mriScene.setLyingDown(false);
   mriScene.setScanning(false);
 
+  mriScene.updateSeatedHUD(
+    customTitle || 'Sit on the Bed & Lay Back',
+    customSub || 'Lay back on the pillow to start',
+    true
+  );
+
   mriScene.updateCeilingHUD({
     title: 'Ready for Your Space Ride',
     sub: 'Lay back on the pillow to start',
     progress: 0,
     color: '#4cc9f0'
   });
-
-  setPhaseUI({
-    badge: 'Step 1 • Get Cozy',
-    title: 'Sit on the Bed & Lay Back',
-    desc:
-      customDesc ||
-      'Put on your headset (or hold the iPad), then lay back on the pillow to start your ride into the MRI camera.',
-    showButton: true,
-    buttonText: '🛏️ Lay Back & Start',
-    showMeter: false,
-    showSqueeze: false
-  });
 }
 
 function startExperience() {
-  if (state.phase !== 'waiting_lie_back') return;
+  if (!state.started || state.phase !== 'waiting_lie_back') return;
   audio.ensureContext();
-  enableGyroIfAvailable();
 
   state.phase = 'sliding_in';
   mriScene.setLyingDown(true);
   mriScene.setTableIn(true);
   audio.setMode('idle');
 
+  mriScene.updateSeatedHUD('', '', false);
   mriScene.updateCeilingHUD({
     title: 'Sliding Into the Tunnel…',
     sub: 'Relax on the pillow and look at the stars',
     progress: 0,
     color: '#4cc9f0'
-  });
-
-  setPhaseUI({
-    badge: 'Step 2 • Gliding In',
-    title: 'Sliding Into the Spaceship Tunnel…',
-    desc: 'Relax on your pillow and look up at the stars. The camera never touches you.',
-    showButton: false,
-    showMeter: false,
-    showSqueeze: true
   });
 
   phaseTimer = setTimeout(() => {
@@ -141,31 +120,15 @@ function startScanning() {
   prevQuat.copy(mriScene.camera.quaternion);
   audio.setMode('knock');
 
-  meterFill.style.width = '0%';
-  meterFill.style.backgroundColor = '#06d6a0';
-  stillnessLabel.textContent = 'Super Still! ✨';
-  scanTimer.textContent = `${state.scanDuration}s`;
-
-  setPhaseUI({
-    badge: 'Step 3 • Taking Pictures',
-    title: 'Hold Still Like a Statue!',
-    desc: 'Listen to the robot music while the camera takes your picture.',
-    showButton: false,
-    showMeter: true,
-    showSqueeze: true
-  });
-
   const tickMs = 200;
   scanLoop = setInterval(() => {
     if (state.phase !== 'scanning') return;
 
-    // Rotate through realistic MRI sounds during the scan
     const frac = state.scanElapsed / state.scanDuration;
     if (frac < 0.3) audio.setMode('knock');
     else if (frac < 0.68) audio.setMode('woodpecker');
     else audio.setMode('fast');
 
-    // Check stillness via head/device rotation delta
     const delta = mriScene.getCameraMotionDelta(prevQuat);
     const isWiggling = delta > 0.045;
 
@@ -185,13 +148,6 @@ function startScanning() {
     const statusText = stillNow ? 'Super Still! ✨' : 'Tiny Wiggle — Hold Still!';
     const statusColor = stillNow ? '#06d6a0' : '#ffb703';
 
-    // Update 2D meter
-    meterFill.style.width = `${Math.round(progress * 100)}%`;
-    meterFill.style.backgroundColor = statusColor;
-    stillnessLabel.textContent = statusText;
-    scanTimer.textContent = `${remaining}s`;
-
-    // Update 3D Bore Ceiling HUD (visible in VR & iPad)
     mriScene.updateCeilingHUD({
       title: statusText,
       sub: `Taking picture… ${remaining}s left`,
@@ -220,15 +176,6 @@ function finishScanAndSlideOut() {
     color: '#06d6a0'
   });
 
-  setPhaseUI({
-    badge: 'Step 4 • All Done',
-    title: 'Awesome! Sliding Back Out…',
-    desc: 'Your picture is ready! Wait for the bed to stop, then you can sit up.',
-    showButton: false,
-    showMeter: false,
-    showSqueeze: false
-  });
-
   phaseTimer = setTimeout(() => {
     promptSitUp();
   }, 3800);
@@ -237,28 +184,19 @@ function finishScanAndSlideOut() {
 function promptSitUp() {
   state.phase = 'sit_up';
   mriScene.setLyingDown(false);
-
-  setPhaseUI({
-    badge: 'Step 5 • Sit Up',
-    title: 'You Can Sit Up Now!',
-    desc: 'You stayed super still and did an amazing job!',
-    showButton: true,
-    buttonText: '🔄 Play Again',
-    showMeter: false,
-    showSqueeze: false
-  });
+  mriScene.updateSeatedHUD('Awesome Job! Picture Ready!', 'You can sit up now', true);
 }
 
 function triggerPauseBreak() {
   clearTimeout(phaseTimer);
   clearInterval(scanLoop);
   audio.playSqueezeAlert();
-  resetToWaiting('You pressed I Need a Break — the bed slid right back out. You are always in control!');
+  resetToWaiting('Paused — You Are the Boss', 'Lay back whenever you are ready again');
 }
 
 // Auto-detect physical lay-back (VR headset or iPad gyro) and sit-up
 setInterval(() => {
-  if (!state.autoLieBack) return;
+  if (!state.started || !state.autoLieBack) return;
   const canSensePosture = state.inVR || mriScene.gyroEnabled;
   if (!canSensePosture) return;
 
@@ -274,10 +212,8 @@ setInterval(() => {
       state.lieBackHoldMs = 0;
     }
   } else if (state.phase === 'sit_up' && upward < 0.28) {
-    state.phase = 'complete';
-    phaseBadge.textContent = '🌟 Complete';
-    phaseTitle.textContent = 'Great Job Sitting Up!';
-    phaseDesc.textContent = 'Whenever you are ready, you can take off the headset or play again.';
+    // Once they sit up, allow laying back again for another round
+    state.phase = 'waiting_lie_back';
   }
 }, 100);
 
@@ -334,21 +270,27 @@ async function initWebXR() {
   } catch {}
 }
 
-// Event bindings
-btnPrimaryAction.addEventListener('click', () => {
-  if (state.phase === 'waiting_lie_back') {
-    startExperience();
-  } else {
-    resetToWaiting();
-  }
+// Setup & Runtime Event Bindings
+btnStartSim.addEventListener('click', async () => {
+  audio.ensureContext();
+  await enableGyroIfAvailable();
+  enterSimUI();
+  resetToWaiting();
 });
 
-btnSqueezeBall.addEventListener('click', triggerPauseBreak);
+btnResetOrientation.addEventListener('click', () => {
+  mriScene.resetOrientation();
+});
 
-btnSettings.addEventListener('click', () => settingsDialog.showModal());
-btnCloseSettings.addEventListener('click', () => settingsDialog.close());
-settingsDialog.addEventListener('click', (e) => {
-  if (e.target === settingsDialog) settingsDialog.close();
+// Fallback for non-VR / non-gyro testing (e.g. desktop): click canvas when waiting/finished
+sceneContainer.addEventListener('click', () => {
+  if (!state.started || state.inVR || mriScene.gyroEnabled) return;
+  if (state.phase === 'waiting_lie_back') {
+    startExperience();
+  } else if (state.phase === 'sit_up') {
+    resetToWaiting();
+    startExperience();
+  }
 });
 
 scanDurationSelect.addEventListener('change', (e) => {
@@ -373,5 +315,4 @@ toggleAutoLieBack.addEventListener('change', (e) => {
   state.autoLieBack = e.target.checked;
 });
 
-resetToWaiting();
 initWebXR();
