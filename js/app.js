@@ -81,6 +81,9 @@ function pushTelemetry(extra = {}) {
 function initRemoteSync() {
   const code = getSavedRoomCode();
   if (!code) return;
+  // When paired to an iPad CCLS controller, skip the local setup screen so the headset acts as a clean viewing device
+  enterSimUI();
+  resetToWaiting();
   headsetClient = new HeadsetClient(code, {
     mode: getSyncMode(),
     onStatus: (kind) => {
@@ -400,3 +403,12 @@ toggleAutoLieBack.addEventListener('change', (e) => {
 
 initWebXR();
 initRemoteSync();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    reg.update().catch(() => {});
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!state.inVR) window.location.reload();
+  });
+}
