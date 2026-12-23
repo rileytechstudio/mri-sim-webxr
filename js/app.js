@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MRIAudioEngine } from './audio.js?v=30';
-import { MRIScene } from './mri-scene.js?v=30';
+import { MRIAudioEngine } from './audio.js?v=32';
+import { MRIScene } from './mri-scene.js?v=32';
 import { HeadsetClient, getSavedRoomCode, getSyncMode } from './remote-sync.js';
 
 const audio = new MRIAudioEngine();
@@ -128,6 +128,8 @@ function initRemoteSync() {
         } else if (msg.action === 'resetView') {
           mriScene.resetOrientation();
         }
+      } else if (msg.type === 'nudge') {
+        mriScene.nudgePosition(msg.dx || 0, msg.dy || 0, msg.dz || 0);
       } else if (msg.type === 'sound') {
         audio.setMode(msg.mode || 'off');
         mriScene.setScanning(msg.mode && msg.mode !== 'off');

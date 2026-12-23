@@ -2,8 +2,8 @@
 // (prevents Meta Quest from exiting VR on page navigation).
 
 import * as THREE from 'three';
-import { MRIAudioEngine } from './audio.js?v=30';
-import { MRIScene } from './mri-scene.js?v=30';
+import { MRIAudioEngine } from './audio.js?v=32';
+import { MRIScene } from './mri-scene.js?v=32';
 
 export function mountMRISimInSession({ container, renderer, assetBaseUrl, headsetClient }) {
   const audio = new MRIAudioEngine();
@@ -221,6 +221,8 @@ export function mountMRISimInSession({ container, renderer, assetBaseUrl, headse
         } else if (msg.action === 'resetView') {
           mriScene.resetOrientation();
         }
+      } else if (msg.type === 'nudge') {
+        mriScene.nudgePosition(msg.dx || 0, msg.dy || 0, msg.dz || 0);
       } else if (msg.type === 'sound') {
         audio.setMode(msg.mode || 'off');
         mriScene.setScanning(Boolean(msg.mode && msg.mode !== 'off'));

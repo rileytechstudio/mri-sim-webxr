@@ -74,7 +74,12 @@ export class MRIScene {
     this._gyroYawOffset = null;
     this._lastAlpha = 0;
     this._vrOffsetX = 0;
+    this._vrOffsetY = 0;
     this._vrOffsetZ = 0;
+    this._nudgeX = 0;
+    this._nudgeY = 0;
+    this._nudgeZ = 0;
+    this._headWorld = new THREE.Vector3();
     this._forwardVec = new THREE.Vector3();
 
     this._buildRoom();
@@ -609,14 +614,24 @@ export class MRIScene {
       this._gyroYawOffset = this._lastAlpha - 180;
     }
     if (this.renderer.xr.isPresenting) {
+      // 1. Align yaw so current facing direction looks straight into the room (+Z)
       this.camera.getWorldDirection(this._forwardVec);
       const currentYaw = Math.atan2(this._forwardVec.x, this._forwardVec.z);
       this.cameraRig.rotation.y -= currentYaw;
+      this.cameraRig.updateMatrixWorld(true);
 
-      // Recenter X/Z around the headset's local offset
-      this._vrOffsetX = -this.camera.position.x;
-      this._vrOffsetZ = -this.camera.position.z;
+      // 2. Measure world head position AFTER rotation and shift rig so head sits at center of bed (x=0, z=tableZ-0.10)
+      this.camera.getWorldPosition(this._headWorld);
+      const seatedCenterZ = this.tableGroup.position.z - 0.10;
+      this._vrOffsetX -= this._headWorld.x;
+      this._vrOffsetZ -= (this._headWorld.z - seatedCenterZ);
     }
+  }
+
+  nudgePosition(dx = 0, dy = 0, dz = 0) {
+    this._nudgeX += dx;
+    this._nudgeY += dy;
+    this._nudgeZ += dz;
   }
 
   getUpwardLookFactor() {
@@ -687,9 +702,13 @@ export class MRIScene {
     this.ceilingHudMesh.visible = this.ceilingHudMat.opacity > 0.01;
 
     if (this.renderer.xr.isPresenting) {
-      // Keep VR user's head comfortably above the 0.88m mattress when seated/lying
-      // local-floor y=0 is floor; +0.28m raises seated/lying head cleanly onto/above the pillow
-      this.cameraRig.position.set(this._vrOffsetX, 0.28, headZ + 0.15 + this._vrOffsetZ);
+      // Start seated at center of bed (tableZ - 0.10) so laying back ~0.58m lands head directly on pillow (tableZ - 0.68)
+      const seatedCenterZ = this.tableGroup.position.z - 0.10;
+      this.cameraRig.position.set(
+        this._vrOffsetX + this._nudgeX,
+        0.28 + this._vrOffsetY + this._nudgeY,
+        seatedCenterZ + this._vrOffsetZ + this._nudgeZ
+      );
     } else {
       const eyeY = THREE.MathUtils.lerp(1.45, 1.08, this.postureCurrent);
       this.cameraRig.position.set(0, 0, 0);
