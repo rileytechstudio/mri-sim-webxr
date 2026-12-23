@@ -221,19 +221,19 @@ export class MRIScene {
     const loader = new GLTFLoader();
     // Normalize every model by its bounding box to real-world hospital meter heights
     const placements = [
-      // Parent / CCLS comfort corner (front-right of bed)
-      { url: './assets/models/loungeChairRelax.glb', pos: [1.85, 0, 2.65], rotY: -2.25, targetHeight: 0.85 },
-      { url: './assets/models/sideTableDrawers.glb', pos: [2.55, 0, 2.1], rotY: -Math.PI / 2, targetHeight: 0.58 },
-      { url: './assets/models/lampRoundFloor.glb', pos: [2.75, 0, 3.3], rotY: 0, targetHeight: 1.55 },
-      // Potted plants in room corners
-      { url: './assets/models/pottedPlant.glb', pos: [-3.7, 0, 4.1], rotY: 0.4, targetHeight: 1.15 },
-      { url: './assets/models/pottedPlant.glb', pos: [3.7, 0, 4.1], rotY: -0.6, targetHeight: 1.15 },
-      // Supply cabinets along right & left walls
-      { url: './assets/models/bookcaseClosedWide.glb', pos: [3.95, 0, -0.4], rotY: -Math.PI / 2, targetHeight: 1.65 },
-      { url: './assets/models/bookcaseOpenLow.glb', pos: [-3.95, 0, 2.6], rotY: Math.PI / 2, targetHeight: 0.85 },
-      // Tech / CCLS workstation
-      { url: './assets/models/desk.glb', pos: [-2.8, 0, 3.6], rotY: Math.PI, targetHeight: 0.76 },
-      { url: './assets/models/chairDesk.glb', pos: [-2.8, 0, 2.95], rotY: 0, targetHeight: 0.9 }
+      // Parent / CCLS comfort corner (pushed against right wall)
+      { url: './assets/models/loungeChairRelax.glb', pos: [3.85, 0, 2.6], rotY: -1.9, targetHeight: 0.85 },
+      { url: './assets/models/sideTableDrawers.glb', pos: [4.15, 0, 1.75], rotY: -Math.PI / 2, targetHeight: 0.58 },
+      { url: './assets/models/lampRoundFloor.glb', pos: [4.15, 0, 3.4], rotY: 0, targetHeight: 1.55 },
+      // Potted plants tucked into front corners
+      { url: './assets/models/pottedPlant.glb', pos: [-4.05, 0, 4.35], rotY: 0.4, targetHeight: 1.15 },
+      { url: './assets/models/pottedPlant.glb', pos: [4.05, 0, 4.35], rotY: -0.6, targetHeight: 1.15 },
+      // Supply cabinets flush against right & left walls
+      { url: './assets/models/bookcaseClosedWide.glb', pos: [4.18, 0, -0.6], rotY: -Math.PI / 2, targetHeight: 1.65 },
+      { url: './assets/models/bookcaseOpenLow.glb', pos: [-4.18, 0, 2.2], rotY: Math.PI / 2, targetHeight: 0.85 },
+      // Tech / CCLS workstation against front wall
+      { url: './assets/models/desk.glb', pos: [-3.1, 0, 4.25], rotY: Math.PI, targetHeight: 0.76 },
+      { url: './assets/models/chairDesk.glb', pos: [-3.1, 0, 3.65], rotY: 0, targetHeight: 0.9 }
     ];
 
     for (const item of placements) {
@@ -381,11 +381,11 @@ export class MRIScene {
       opacity: 0.95
     });
     this.ceilingHudMesh = new THREE.Mesh(hudGeo, hudMat);
-    // Centered comfortably inside the 0.58m bore radius, closer to the child's view with zero clipping
-    this.ceilingHudMesh.position.set(0, 1.61, -0.32);
+    // Positioned high so it just barely touches the top of the 0.58m bore (y=1.83 apex) without clipping
+    this.ceilingHudMesh.position.set(0, 1.74, -0.32);
     this.ceilingHudMesh.rotation.order = 'YXZ';
     this.ceilingHudMesh.rotation.y = Math.PI;
-    this.ceilingHudMesh.rotation.x = Math.PI * 0.36;
+    this.ceilingHudMesh.rotation.x = Math.PI * 0.38;
     this.scene.add(this.ceilingHudMesh);
 
     this.updateCeilingHUD({
