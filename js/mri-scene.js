@@ -221,19 +221,19 @@ export class MRIScene {
     const loader = new GLTFLoader();
     // Normalize every model by its bounding box to real-world hospital meter heights
     const placements = [
-      // Parent / CCLS comfort corner (pushed against right wall)
-      { url: './assets/models/loungeChairRelax.glb', pos: [3.85, 0, 2.6], rotY: -1.9, targetHeight: 0.85 },
-      { url: './assets/models/sideTableDrawers.glb', pos: [4.15, 0, 1.75], rotY: -Math.PI / 2, targetHeight: 0.58 },
-      { url: './assets/models/lampRoundFloor.glb', pos: [4.15, 0, 3.4], rotY: 0, targetHeight: 1.55 },
-      // Potted plants tucked into front corners
-      { url: './assets/models/pottedPlant.glb', pos: [-4.05, 0, 4.35], rotY: 0.4, targetHeight: 1.15 },
-      { url: './assets/models/pottedPlant.glb', pos: [4.05, 0, 4.35], rotY: -0.6, targetHeight: 1.15 },
+      // Parent / CCLS comfort corner (flush against right wall with zero clipping)
+      { url: './assets/models/loungeChairRelax.glb', pos: [3.6, 0, 2.55], rotY: -1.9, targetHeight: 0.85, wall: 'right' },
+      { url: './assets/models/sideTableDrawers.glb', pos: [3.8, 0, 1.55], rotY: -Math.PI / 2, targetHeight: 0.58, wall: 'right' },
+      { url: './assets/models/lampRoundFloor.glb', pos: [3.9, 0, 3.45], rotY: 0, targetHeight: 1.55, wall: 'right' },
+      // Potted plants tucked into front corners (flush with both front and side walls)
+      { url: './assets/models/pottedPlant.glb', pos: [-3.8, 0, 4.1], rotY: 0.4, targetHeight: 1.15, wall: 'front-left' },
+      { url: './assets/models/pottedPlant.glb', pos: [3.8, 0, 4.1], rotY: -0.6, targetHeight: 1.15, wall: 'front-right' },
       // Supply cabinets flush against right & left walls
-      { url: './assets/models/bookcaseClosedWide.glb', pos: [4.18, 0, -0.6], rotY: -Math.PI / 2, targetHeight: 1.65 },
-      { url: './assets/models/bookcaseOpenLow.glb', pos: [-4.18, 0, 2.2], rotY: Math.PI / 2, targetHeight: 0.85 },
+      { url: './assets/models/bookcaseClosedWide.glb', pos: [3.8, 0, -0.6], rotY: -Math.PI / 2, targetHeight: 1.65, wall: 'right' },
+      { url: './assets/models/bookcaseOpenLow.glb', pos: [-3.8, 0, 2.0], rotY: Math.PI / 2, targetHeight: 0.85, wall: 'left' },
       // Tech / CCLS workstation against front wall
-      { url: './assets/models/desk.glb', pos: [-3.1, 0, 4.25], rotY: Math.PI, targetHeight: 0.76 },
-      { url: './assets/models/chairDesk.glb', pos: [-3.1, 0, 3.65], rotY: 0, targetHeight: 0.9 }
+      { url: './assets/models/desk.glb', pos: [-2.8, 0, 4.0], rotY: Math.PI, targetHeight: 0.76, wall: 'front' },
+      { url: './assets/models/chairDesk.glb', pos: [-2.8, 0, 3.35], rotY: 0, targetHeight: 0.9 }
     ];
 
     for (const item of placements) {
@@ -241,16 +241,20 @@ export class MRIScene {
         const gltf = await loader.loadAsync(item.url);
         const obj = gltf.scene;
 
-        // Measure unscaled bounds and normalize to real-world targetHeight
         const box = new THREE.Box3().setFromObject(obj);
         const size = box.getSize(new THREE.Vector3());
         const scale = item.targetHeight / Math.max(size.y, 0.01);
         obj.scale.setScalar(scale);
 
-        // Recompute bounds after scaling so base sits flush on y = 0
-        const scaledBox = new THREE.Box3().setFromObject(obj);
-        obj.position.set(item.pos[0], -scaledBox.min.y, item.pos[2]);
+        obj.position.set(item.pos[0], 0, item.pos[2]);
         obj.rotation.y = item.rotY;
+
+        // Snap base flush to y = 0 and push cleanly inside walls using rotated bounds
+        const finalBox = new THREE.Box3().setFromObject(obj);
+        obj.position.y -= finalBox.min.y;
+        if (item.wall?.includes('right')) obj.position.x += 4.42 - finalBox.max.x;
+        if (item.wall?.includes('left')) obj.position.x += -4.42 - finalBox.min.x;
+        if (item.wall?.includes('front')) obj.position.z += 4.7 - finalBox.max.z;
 
         obj.traverse((child) => {
           if (child.isMesh) {
