@@ -2,8 +2,8 @@
 // (prevents Meta Quest from exiting VR on page navigation).
 
 import * as THREE from 'three';
-import { MRIAudioEngine } from './audio.js';
-import { MRIScene } from './mri-scene.js';
+import { MRIAudioEngine } from './audio.js?v=27';
+import { MRIScene } from './mri-scene.js?v=27';
 
 export function mountMRISimInSession({ container, renderer, assetBaseUrl, headsetClient }) {
   const audio = new MRIAudioEngine();
@@ -105,7 +105,7 @@ export function mountMRISimInSession({ container, renderer, assetBaseUrl, headse
     phaseTimer = setTimeout(() => {
       audio.stopBedMotor();
       startScanning();
-    }, 10200);
+    }, 12200);
   }
 
   function startScanning() {
@@ -175,7 +175,7 @@ export function mountMRISimInSession({ container, renderer, assetBaseUrl, headse
       mriScene.setLyingDown(false);
       mriScene.updateSeatedHUD('Awesome Job! Picture Ready!', 'You can sit up now', true);
       pushTelemetry({ stillness: 'Complete!' });
-    }, 10200);
+    }, 12200);
   }
 
   function triggerPauseBreak() {
