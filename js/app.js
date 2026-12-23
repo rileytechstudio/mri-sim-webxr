@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MRIAudioEngine } from './audio.js';
 import { MRIScene } from './mri-scene.js';
-import { HeadsetClient, getSavedRoomCode } from './remote-sync.js';
+import { HeadsetClient, getSavedRoomCode, getSyncMode } from './remote-sync.js';
 
 const audio = new MRIAudioEngine();
 
@@ -82,6 +82,7 @@ function initRemoteSync() {
   const code = getSavedRoomCode();
   if (!code) return;
   headsetClient = new HeadsetClient(code, {
+    mode: getSyncMode(),
     onStatus: (kind) => {
       if (kind === 'connected') pushTelemetry();
     },
