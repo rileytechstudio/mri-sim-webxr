@@ -663,14 +663,15 @@ export class MRIScene {
     const dt = this._lastTime ? Math.min(0.05, t - this._lastTime) : 0.016;
     this._lastTime = t;
 
-    // Frame-rate independent slow bed glide (~10 seconds full travel on 60Hz/90Hz/120Hz)
-    const speed = 0.1;
+    // Frame-rate independent slow bed glide (~12 seconds full travel with gentle ease-in/out)
+    const speed = 1 / 12;
     if (this.tableSlideProgress < this.tableSlideTarget) {
       this.tableSlideProgress = Math.min(this.tableSlideTarget, this.tableSlideProgress + speed * dt);
     } else if (this.tableSlideProgress > this.tableSlideTarget) {
       this.tableSlideProgress = Math.max(this.tableSlideTarget, this.tableSlideProgress - speed * dt);
     }
-    this.tableGroup.position.z = THREE.MathUtils.lerp(1.45, 0.15, this.tableSlideProgress);
+    const eased = this.tableSlideProgress * this.tableSlideProgress * (3 - 2 * this.tableSlideProgress);
+    this.tableGroup.position.z = THREE.MathUtils.lerp(1.45, 0.15, eased);
 
     this.postureCurrent += (this.postureTarget - this.postureCurrent) * 0.045;
 

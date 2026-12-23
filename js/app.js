@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MRIAudioEngine } from './audio.js';
-import { MRIScene } from './mri-scene.js';
+import { MRIAudioEngine } from './audio.js?v=27';
+import { MRIScene } from './mri-scene.js?v=27';
 import { HeadsetClient, getSavedRoomCode, getSyncMode } from './remote-sync.js';
 
 const audio = new MRIAudioEngine();
@@ -197,7 +197,7 @@ function startExperience() {
   phaseTimer = setTimeout(() => {
     audio.stopBedMotor();
     startScanning();
-  }, 10200);
+  }, 12200);
 }
 
 function startScanning() {
@@ -270,7 +270,7 @@ function finishScanAndSlideOut() {
   phaseTimer = setTimeout(() => {
     audio.stopBedMotor();
     promptSitUp();
-  }, 10200);
+  }, 12200);
 }
 
 function promptSitUp() {
