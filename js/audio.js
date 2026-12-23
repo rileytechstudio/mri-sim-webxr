@@ -1,5 +1,7 @@
-// Procedural Web Audio API synthesizer for realistic, kid-safe MRI sounds.
-// No external audio files required — works offline and on GitHub Pages.
+// Hybrid MRI Audio Engine:
+// - Real staged CC0 / Sonniss audio buffers for calming ambient chimes & UI clicks
+// - Procedural MRI pulse sequences (knocking, woodpecker, fast gradient beeps)
+// - Real-time Ear Protection low-pass filter + volume control
 
 export class MRIAudioEngine {
   constructor() {
@@ -7,11 +9,15 @@ export class MRIAudioEngine {
     this.masterGain = null;
     this.headphoneFilter = null;
     this.currentMode = 'off';
-    this.volume = 0.45;
+    this.volume = 0.5;
     this.headphonesOn = false;
     this._loopTimer = null;
     this._idleNodes = [];
     this._stepIndex = 0;
+
+    this._buffers = {};
+    this._ambientSource = null;
+    this._ambientGain = null;
   }
 
   ensureContext() {
@@ -29,10 +35,27 @@ export class MRIAudioEngine {
 
       this.headphoneFilter.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
+
+      this._preloadBuffers();
     }
 
     if (this.ctx.state === 'suspended') {
       this.ctx.resume();
+    }
+  }
+
+  async _preloadBuffers() {
+    const files = {
+      chimes: './assets/audio/Bluezone_BC0273_eternity_synth_chimes_texture_001.wav',
+      click: './assets/audio/click_001.ogg'
+    };
+    for (const [key, url] of Object.entries(files)) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const arr = await res.arrayBuffer();
+        this._buffers[key] = await this.ctx.decodeAudioData(arr);
+      } catch (_) {}
     }
   }
 
@@ -57,6 +80,46 @@ export class MRIAudioEngine {
     }
   }
 
+  startAmbientChimes() {
+    this.ensureContext();
+    if (this._ambientSource || !this._buffers.chimes) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this._buffers.chimes;
+    src.loop = true;
+
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.16;
+
+    src.connect(gain);
+    gain.connect(this.ctx.destination);
+    src.start();
+    this._ambientSource = src;
+    this._ambientGain = gain;
+  }
+
+  stopAmbientChimes() {
+    if (this._ambientSource) {
+      try {
+        this._ambientSource.stop();
+        this._ambientSource.disconnect();
+      } catch (_) {}
+      this._ambientSource = null;
+      this._ambientGain = null;
+    }
+  }
+
+  playClick() {
+    this.ensureContext();
+    if (!this._buffers.click) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this._buffers.click;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.3;
+    src.connect(gain);
+    gain.connect(this.ctx.destination);
+    src.start();
+  }
+
   setMode(mode) {
     this.ensureContext();
     if (this.currentMode === mode) return;
@@ -65,7 +128,6 @@ export class MRIAudioEngine {
 
     if (mode === 'off') return;
 
-    // Gentle background cryocooler hum for all active modes
     this._startIdleHum();
 
     if (mode === 'knock') {
@@ -109,7 +171,6 @@ export class MRIAudioEngine {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
 
-    // Soft low oscillator
     const osc = this.ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.value = 62;
@@ -118,7 +179,6 @@ export class MRIAudioEngine {
     humGain.gain.setValueAtTime(0.001, now);
     humGain.gain.exponentialRampToValueAtTime(0.14, now + 0.3);
 
-    // Subtle LFO for gentle rhythmic "breathing" of cryocooler
     const lfo = this.ctx.createOscillator();
     lfo.frequency.value = 1.1;
     const lfoGain = this.ctx.createGain();
@@ -169,7 +229,6 @@ export class MRIAudioEngine {
     osc.type = 'sawtooth';
     osc.frequency.setValueAtTime(freq, now);
 
-    // Filter out harsh high harmonics so it's kid-friendly
     const toneFilter = this.ctx.createBiquadFilter();
     toneFilter.type = 'lowpass';
     toneFilter.frequency.value = 1400;
@@ -184,22 +243,6 @@ export class MRIAudioEngine {
 
     osc.start(now);
     osc.stop(now + duration + 0.02);
-  }
-
-  playHotspotTap() {
-    this.ensureContext();
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
-    gain.gain.setValueAtTime(0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.13);
   }
 
   playSqueezeAlert() {

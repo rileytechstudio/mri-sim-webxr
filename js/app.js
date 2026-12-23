@@ -18,7 +18,6 @@ const state = {
 
 const prevQuat = new THREE.Quaternion();
 
-// DOM
 const sceneContainer = document.getElementById('scene-container');
 const setupScreen = document.getElementById('setup-screen');
 const btnStartSim = document.getElementById('btn-start-sim');
@@ -39,10 +38,10 @@ const mriScene = new MRIScene(sceneContainer, {
       enterSimUI();
       resetToWaiting();
     } else {
-      // Exiting VR returns to setup screen
       clearTimeout(phaseTimer);
       clearInterval(scanLoop);
       audio.stopScanSounds();
+      audio.stopAmbientChimes();
       state.started = false;
       setupScreen.classList.remove('hidden');
       btnResetOrientation.classList.add('hidden');
@@ -68,6 +67,7 @@ function resetToWaiting(customTitle, customSub) {
   clearTimeout(phaseTimer);
   clearInterval(scanLoop);
   audio.stopScanSounds();
+  audio.stopAmbientChimes();
 
   state.phase = 'waiting_lie_back';
   state.lieBackHoldMs = 0;
@@ -92,6 +92,7 @@ function resetToWaiting(customTitle, customSub) {
 function startExperience() {
   if (!state.started || state.phase !== 'waiting_lie_back') return;
   audio.ensureContext();
+  audio.startAmbientChimes();
 
   state.phase = 'sliding_in';
   mriScene.setLyingDown(true);
@@ -100,7 +101,7 @@ function startExperience() {
 
   mriScene.updateSeatedHUD('', '', false);
   mriScene.updateCeilingHUD({
-    title: 'Sliding Into the Tunnel…',
+    title: 'Sliding Into the Tunnel...',
     sub: 'Relax on the pillow and look at the stars',
     progress: 0,
     color: '#4cc9f0'
@@ -145,12 +146,12 @@ function startScanning() {
 
     const progress = state.scanElapsed / state.scanDuration;
     const remaining = Math.ceil(state.scanDuration - state.scanElapsed);
-    const statusText = stillNow ? 'Super Still! ✨' : 'Tiny Wiggle — Hold Still!';
+    const statusText = stillNow ? 'Super Still!' : 'Tiny Wiggle - Hold Still!';
     const statusColor = stillNow ? '#06d6a0' : '#ffb703';
 
     mriScene.updateCeilingHUD({
       title: statusText,
-      sub: `Taking picture… ${remaining}s left`,
+      sub: `Taking picture... ${remaining}s left`,
       progress,
       color: statusColor
     });
@@ -165,13 +166,14 @@ function startScanning() {
 function finishScanAndSlideOut() {
   state.phase = 'sliding_out';
   audio.stopScanSounds();
+  audio.stopAmbientChimes();
   audio.playSuccessChime();
   mriScene.setScanning(false);
   mriScene.setTableIn(false);
 
   mriScene.updateCeilingHUD({
     title: 'All Done! Great Job!',
-    sub: 'Sliding back out now…',
+    sub: 'Sliding back out now...',
     progress: 1,
     color: '#06d6a0'
   });
@@ -191,10 +193,9 @@ function triggerPauseBreak() {
   clearTimeout(phaseTimer);
   clearInterval(scanLoop);
   audio.playSqueezeAlert();
-  resetToWaiting('Paused — You Are the Boss', 'Lay back whenever you are ready again');
+  resetToWaiting('Paused - You Are the Boss', 'Lay back whenever you are ready again');
 }
 
-// Auto-detect physical lay-back (VR headset or iPad gyro) and sit-up
 setInterval(() => {
   if (!state.started || !state.autoLieBack) return;
   const canSensePosture = state.inVR || mriScene.gyroEnabled;
@@ -212,12 +213,10 @@ setInterval(() => {
       state.lieBackHoldMs = 0;
     }
   } else if (state.phase === 'sit_up' && upward < 0.28) {
-    // Once they sit up, allow laying back again for another round
     state.phase = 'waiting_lie_back';
   }
 }, 100);
 
-// iPad / Mobile Gyroscope
 let gyroActive = false;
 async function enableGyroIfAvailable() {
   if (gyroActive || typeof DeviceOrientationEvent === 'undefined') return;
@@ -241,7 +240,6 @@ async function enableGyroIfAvailable() {
   mriScene.setGyroEnabled(true);
 }
 
-// WebXR Detection (Meta Quest)
 async function initWebXR() {
   if (!('xr' in navigator)) return;
   try {
@@ -249,6 +247,7 @@ async function initWebXR() {
     if (!supported) return;
     btnEnterVR.classList.remove('hidden');
     btnEnterVR.addEventListener('click', async () => {
+      audio.playClick();
       if (state.vrSession) {
         await state.vrSession.end();
         state.vrSession = null;
@@ -270,19 +269,18 @@ async function initWebXR() {
   } catch {}
 }
 
-// Setup & Runtime Event Bindings
 btnStartSim.addEventListener('click', async () => {
-  audio.ensureContext();
+  audio.playClick();
   await enableGyroIfAvailable();
   enterSimUI();
   resetToWaiting();
 });
 
 btnResetOrientation.addEventListener('click', () => {
+  audio.playClick();
   mriScene.resetOrientation();
 });
 
-// Fallback for non-VR / non-gyro testing (e.g. desktop): click canvas when waiting/finished
 sceneContainer.addEventListener('click', () => {
   if (!state.started || state.inVR || mriScene.gyroEnabled) return;
   if (state.phase === 'waiting_lie_back') {

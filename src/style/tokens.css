@@ -1,0 +1,71 @@
+/* AUTO-GENERATED FROM style-contract.json (stylized-sunlit-adventure)
+ * DO NOT bypass these tokens with ad-hoc Tailwind/inline slop colors.
+ * Run lint_style_contract to verify compliance.
+ */
+:root {
+  --style-surface: #261c15;
+  --style-surfaceAlt: #3a2a1e;
+  --style-frame: #d4a359;
+  --style-accent: #e07a3f;
+  --style-accentAlt: #2a9d8f;
+  --style-danger: #b8332a;
+  --style-ink: #f6eedc;
+  --style-inkMuted: #c9bca3;
+  --style-font-display: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  --style-font-body: 'Crimson Pro', Georgia, serif;
+  --style-font-mono: 'Courier Prime', monospace;
+  --style-radius: 3px;
+  --style-border-width: 2px;
+}
+
+.style-heading {
+  font-family: var(--style-font-display);
+  color: var(--style-ink);
+  margin: 0;
+}
+
+.style-titlebar {
+  background: var(--style-accent);
+  color: var(--style-titleInk, var(--style-ink));
+  font-family: var(--style-font-display);
+  padding: 4px 8px;
+  font-weight: 700;
+}
+
+.style-bar-track {
+  background: var(--style-surfaceAlt, #111111);
+  border: 2px solid var(--style-frame);
+  border-radius: 3px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.style-bar-fill {
+  background: var(--style-accent);
+  height: 100%;
+}
+
+.style-panel {
+  background: var(--style-surface);
+  color: var(--style-ink);
+  border: 2px solid var(--style-frame);
+  border-radius: 3px;
+  font-family: var(--style-font-body);
+}
+
+.style-button {
+  background: var(--style-surfaceAlt, var(--style-surface));
+  color: var(--style-ink);
+  border: 2px solid var(--style-accent);
+  border-radius: 3px;
+  padding: 8px 16px;
+  font-family: var(--style-font-display);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.style-button:hover {
+  background: var(--style-accent);
+  color: var(--style-surface);
+}
+

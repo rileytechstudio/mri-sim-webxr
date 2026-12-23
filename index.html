@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>MRI Explorer — First-Person WebXR & iPad Prep</title>
+  <title>MRI Explorer — First-Person WebXR &amp; iPad Prep</title>
+  <link rel="stylesheet" href="src/style/tokens.css">
   <link rel="stylesheet" href="css/styles.css">
   <script type="importmap">
     {
@@ -22,9 +23,8 @@
 
   <!-- Pre-Start CCLS Setup Page (Hidden once simulation starts) -->
   <main id="setup-screen" class="setup-screen">
-    <section class="setup-card" aria-label="CCLS Session Setup">
+    <section class="setup-card style-panel" aria-label="CCLS Session Setup">
       <div class="setup-header">
-        <span class="brand-badge" aria-hidden="true">🛸</span>
         <div>
           <h1>MRI Explorer</h1>
           <p>Child Life First-Person Prep Setup</p>
@@ -44,9 +44,9 @@
         <div class="setting-row">
           <label for="theme-select">Tunnel Theme</label>
           <select id="theme-select" class="ctrl-select">
-            <option value="space" selected>🌌 Space Stars</option>
-            <option value="ocean">🐠 Calm Ocean</option>
-            <option value="cozy">🧸 Cozy Warm</option>
+            <option value="space" selected>Space Stars</option>
+            <option value="ocean">Calm Ocean</option>
+            <option value="cozy">Cozy Warm</option>
           </select>
         </div>
 
@@ -71,19 +71,23 @@
       </p>
 
       <div class="setup-actions">
-        <button id="btn-start-sim" class="pill-btn primary-action" type="button">
-          ▶️ Start Session
+        <button id="btn-start-sim" class="style-button primary-action" type="button">
+          Start Session
         </button>
-        <button id="btn-enter-vr" class="pill-btn primary-vr hidden" type="button">
-          🥽 Enter VR &amp; Start
+        <button id="btn-enter-vr" class="style-button primary-vr hidden" type="button">
+          Enter VR &amp; Start
         </button>
       </div>
+
+      <p class="credits-line">
+        3D Furniture &amp; UI Audio: Kenney (CC0) | Ambient Chimes: BluezoneCorp via Sonniss #GameAudioGDC
+      </p>
     </section>
   </main>
 
   <!-- Only UI visible during the simulation: small Reset Orientation button -->
-  <button id="btn-reset-orientation" class="reset-ori-btn hidden" type="button" aria-label="Reset Orientation" title="Reset Orientation">
-    🧭 Reset View
+  <button id="btn-reset-orientation" class="reset-ori-btn style-button hidden" type="button" aria-label="Reset Orientation" title="Reset Orientation">
+    Reset View
   </button>
 
   <script type="module" src="js/app.js"></script>

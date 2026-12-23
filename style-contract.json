@@ -1,0 +1,93 @@
+{
+  "id": "stylized-sunlit-adventure",
+  "name": "Pediatric Cozy Space Suite",
+  "tagline": "Warm sunlit hospital room with a calming starlit MRI tunnel and tactile low-poly furniture",
+  "version": "1.0.0",
+  "tags": [
+    "stylized",
+    "adventure",
+    "pirate",
+    "fantasy",
+    "warm",
+    "sunlit",
+    "playful"
+  ],
+  "linked_packs": [
+    "POLYGON_Pirate_Pack_SourceFiles_v5",
+    "POLYGON_Adventure_Pack_SourceFiles_v6",
+    "POLYGON_Fantasy_Kingdom_SourceFiles_v2"
+  ],
+  "palette": {
+    "surface": "#261c15",
+    "surfaceAlt": "#3a2a1e",
+    "frame": "#d4a359",
+    "accent": "#e07a3f",
+    "accentAlt": "#2a9d8f",
+    "danger": "#b8332a",
+    "ink": "#f6eedc",
+    "inkMuted": "#c9bca3"
+  },
+  "fonts": {
+    "display": "'Cinzel', 'Palatino Linotype', Georgia, serif",
+    "body": "'Crimson Pro', Georgia, serif",
+    "mono": "'Courier Prime', monospace"
+  },
+  "rendering": {
+    "preset": "stylized-matte",
+    "toneMapping": "ACESFilmicToneMapping",
+    "toneMappingExposure": 1.1,
+    "backgroundColor": "#98d2eb",
+    "skyColor": "#9ed8f2",
+    "groundColor": "#5c4a32",
+    "hemiIntensity": 0.78,
+    "sunColor": "#ffe6b3",
+    "sunIntensity": 1.45,
+    "sunPosition": [
+      28,
+      36,
+      20
+    ],
+    "rimColor": "#72c2e8",
+    "rimIntensity": 0.35,
+    "fogColor": "#cbe8ee",
+    "fogDensity": 0.007,
+    "materialMode": "matte-lowpoly",
+    "roughness": 0.88,
+    "metalness": 0.06,
+    "flatShading": false,
+    "pixelRatioMax": 2
+  },
+  "ui": {
+    "archetype": "parchment-brass",
+    "borderRadius": "3px",
+    "borderWidth": "2px",
+    "allowGlassmorphism": false,
+    "allowGradients": false,
+    "allowEmojis": false,
+    "hudDensity": "minimal-anchored",
+    "linked_ui_packs": [
+      "INTERFACE_Fantasy_Menus_SourceFiles_v2",
+      "INTERFACE_Fantasy_Warrior_HUD_Source_Sprites_v3"
+    ]
+  },
+  "tone": {
+    "stance": "witty-adventurous",
+    "voice_rules": [
+      "Brisk, cheeky, storybook adventure voice; keep dialogue under 2 sentences per bubble.",
+      "Avoid generic fantasy cliches ('Ah, brave hero, darkness looms').",
+      "Use real Fantasy/Warrior HUD icons and warm parchment/wood frames."
+    ]
+  },
+  "bannedPatterns": [
+    "backdrop-blur",
+    "purple-cyan-neon",
+    "slate-glass",
+    "rounded-pills",
+    "default-inter-font"
+  ],
+  "qaRubric": [
+    "Warm golden key light vs. cool sky fill gives crisp silhouette readability across Synty assets.",
+    "Atmospheric fog softens distant horizons without washing out foreground landmarks.",
+    "UI uses warm wood/parchment/brass framing and real sprites\u2014zero neon gradients or glassmorphism."
+  ]
+}

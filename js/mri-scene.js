@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { applyRenderStyle } from '../src/style/applyRenderStyle.js';
 
 const THEMES = {
   space: {
@@ -28,9 +30,6 @@ export class MRIScene {
     this.onSqueezeVR = onSqueezeVR;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xdbe7f6);
-    this.scene.fog = new THREE.Fog(0xdbe7f6, 9, 20);
-
     this.camera = new THREE.PerspectiveCamera(
       68,
       container.clientWidth / container.clientHeight,
@@ -38,22 +37,23 @@ export class MRIScene {
       50
     );
 
-    // CameraRig sits on the patient table so the user rides smoothly with the bed
     this.cameraRig = new THREE.Group();
     this.scene.add(this.cameraRig);
     this.cameraRig.add(this.camera);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(container.clientWidth, container.clientHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.xr.enabled = true;
     container.appendChild(this.renderer.domElement);
 
-    this.tableSlideProgress = 0; // 0 = out, 1 = inside bore
+    // Apply Executable Style Contract lighting, toneMapping, and sky/ground bounce
+    applyRenderStyle(this.renderer, this.scene);
+    this.scene.background = new THREE.Color(0xdbe7f6);
+    this.scene.fog = new THREE.Fog(0xdbe7f6, 9, 20);
+
+    this.tableSlideProgress = 0;
     this.tableSlideTarget = 0;
-    this.postureTarget = 0; // 0 = sitting up looking into room, 1 = lying back looking up into bore
+    this.postureTarget = 0;
     this.postureCurrent = 0;
     this.isScanning = false;
     this.gyroEnabled = false;
@@ -62,9 +62,9 @@ export class MRIScene {
     this._lastAlpha = 0;
     this._forwardVec = new THREE.Vector3();
 
-    this._buildLights();
     this._buildRoom();
     this._buildMRIScanner();
+    this._loadStagedRoomProps();
     this._buildCeilingHUD();
     this._buildSeatedHUD();
     this._bindVRControllers();
@@ -73,27 +73,12 @@ export class MRIScene {
     this.renderer.setAnimationLoop((t) => this._animate(t));
   }
 
-  _buildLights() {
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x8d99ae, 0.95);
-    this.scene.add(hemi);
-
-    const dir = new THREE.DirectionalLight(0xfff8e7, 0.9);
-    dir.position.set(3, 5, 4);
-    dir.castShadow = true;
-    dir.shadow.mapSize.set(1024, 1024);
-    this.scene.add(dir);
-
-    this.boreLight = new THREE.PointLight(0x4cc9f0, 1.3, 4.5);
-    this.boreLight.position.set(0, 1.35, -0.35);
-    this.scene.add(this.boreLight);
-  }
-
   _buildRoom() {
     const room = new THREE.Group();
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 12),
-      new THREE.MeshStandardMaterial({ color: 0xe6ccb2, roughness: 0.8 })
+      new THREE.MeshStandardMaterial({ color: 0xe6ccb2, roughness: 0.85 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -105,6 +90,7 @@ export class MRIScene {
     );
     rug.rotation.x = -Math.PI / 2;
     rug.position.set(0, 0.005, 1.2);
+    rug.receiveShadow = true;
     room.add(rug);
 
     this.wallMat = new THREE.MeshStandardMaterial({ color: 0xdbe7f6, roughness: 0.9 });
@@ -121,7 +107,7 @@ export class MRIScene {
       room.add(mesh);
     }
 
-    // Friendly window on the front-left wall (visible when sitting up facing +z)
+    // Observation window on the front-left wall
     const windowFrame = new THREE.Mesh(
       new THREE.BoxGeometry(2.4, 1.2, 0.1),
       new THREE.MeshStandardMaterial({ color: 0x4a5568 })
@@ -142,7 +128,7 @@ export class MRIScene {
     windowGlass.rotation.y = Math.PI;
     room.add(windowGlass);
 
-    // Cheerful wall stars in front of the patient
+    // Cheerful wall stars
     const colors = [0xffb703, 0x4cc9f0, 0xf72585, 0x06d6a0];
     for (let i = 0; i < 6; i++) {
       const star = new THREE.Mesh(
@@ -157,7 +143,45 @@ export class MRIScene {
       room.add(star);
     }
 
+    // Soft interior bore light
+    this.boreLight = new THREE.PointLight(0x4cc9f0, 1.35, 4.5);
+    this.boreLight.position.set(0, 1.35, -0.35);
+    this.scene.add(this.boreLight);
+
     this.scene.add(room);
+  }
+
+  async _loadStagedRoomProps() {
+    const loader = new GLTFLoader();
+    const placements = [
+      // Parent / CCLS lounge chair beside the bed
+      { url: './assets/models/loungeChairRelax.glb', pos: [1.55, 0, 2.25], rotY: -2.2, scale: 1.45 },
+      // Potted plants in room corners
+      { url: './assets/models/pottedPlant.glb', pos: [-2.6, 0, 3.6], rotY: 0.4, scale: 1.5 },
+      { url: './assets/models/pottedPlant.glb', pos: [2.6, 0, 3.6], rotY: -0.6, scale: 1.5 },
+      // Tech / CCLS desk & chair near the front-right
+      { url: './assets/models/desk.glb', pos: [2.4, 0, 0.8], rotY: -Math.PI / 2, scale: 1.35 },
+      { url: './assets/models/chairDesk.glb', pos: [1.85, 0, 0.8], rotY: Math.PI / 2, scale: 1.35 }
+    ];
+
+    for (const item of placements) {
+      try {
+        const gltf = await loader.loadAsync(item.url);
+        const obj = gltf.scene;
+        obj.position.set(...item.pos);
+        obj.rotation.y = item.rotY;
+        obj.scale.setScalar(item.scale);
+        obj.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+        this.scene.add(obj);
+      } catch (err) {
+        console.warn('Could not load prop:', item.url, err);
+      }
+    }
   }
 
   _buildMRIScanner() {
@@ -263,8 +287,6 @@ export class MRIScene {
   }
 
   _buildCeilingHUD() {
-    // 3D display mounted on the upper inner ceiling of the MRI bore
-    // Visible right above the child's eyes when lying back inside the scanner (VR & iPad)
     this.hudCanvas = document.createElement('canvas');
     this.hudCanvas.width = 640;
     this.hudCanvas.height = 220;
@@ -278,7 +300,6 @@ export class MRIScene {
       opacity: 0.95
     });
     this.ceilingHudMesh = new THREE.Mesh(hudGeo, hudMat);
-    // Positioned inside the top of the bore facing down toward the patient's eyes (right-side-up when lying back)
     this.ceilingHudMesh.position.set(0, 1.71, -0.52);
     this.ceilingHudMesh.rotation.order = 'YXZ';
     this.ceilingHudMesh.rotation.y = Math.PI;
@@ -299,7 +320,7 @@ export class MRIScene {
     const h = this.hudCanvas.height;
 
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(11, 19, 43, 0.85)';
+    ctx.fillStyle = 'rgba(11, 19, 43, 0.88)';
     ctx.beginPath();
     ctx.roundRect(8, 8, w - 16, h - 16, 26);
     ctx.fill();
@@ -317,7 +338,6 @@ export class MRIScene {
     ctx.font = '24px system-ui, sans-serif';
     ctx.fillText(sub, w / 2, 118);
 
-    // Progress bar
     const barX = 64;
     const barY = 148;
     const barW = w - 128;
@@ -348,7 +368,6 @@ export class MRIScene {
       new THREE.PlaneGeometry(0.9, 0.25),
       new THREE.MeshBasicMaterial({ map: this.seatedTex, transparent: true, opacity: 0.94 })
     );
-    // Floating gently in front of the seated child (looking toward +Z)
     this.seatedHudMesh.position.set(0, 1.48, 2.35);
     this.seatedHudMesh.rotation.y = Math.PI;
     this.scene.add(this.seatedHudMesh);
@@ -364,7 +383,7 @@ export class MRIScene {
     const h = this.seatedCanvas.height;
 
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(15, 22, 38, 0.85)';
+    ctx.fillStyle = 'rgba(15, 22, 38, 0.88)';
     ctx.beginPath();
     ctx.roundRect(8, 8, w - 16, h - 16, 26);
     ctx.fill();
@@ -388,7 +407,6 @@ export class MRIScene {
     for (let i = 0; i < 2; i++) {
       const controller = this.renderer.xr.getController(i);
       controller.addEventListener('selectstart', () => {
-        // Pressing any Quest trigger acts as the Squeeze Ball ("I Need a Break") during scan
         this.onSqueezeVR?.();
       });
       this.cameraRig.add(controller);
@@ -461,18 +479,15 @@ export class MRIScene {
 
   resetOrientation() {
     if (this.gyroEnabled) {
-      // Recenter so current iPad facing direction looks straight ahead (+Z)
       this._gyroYawOffset = this._lastAlpha - 180;
     }
     if (this.renderer.xr.isPresenting) {
-      // Align VR rig yaw so current head facing direction looks straight ahead (+Z)
       this.camera.getWorldDirection(this._forwardVec);
       const currentYaw = Math.atan2(this._forwardVec.x, this._forwardVec.z);
       this.cameraRig.rotation.y -= currentYaw;
     }
   }
 
-  // Returns how strongly the user is looking upward (1.0 = straight up at ceiling, 0.0 = level)
   getUpwardLookFactor() {
     this.camera.getWorldDirection(this._forwardVec);
     return this._forwardVec.y;
@@ -487,27 +502,21 @@ export class MRIScene {
   _animate(time) {
     const t = time * 0.001;
 
-    // Smooth table glide
     this.tableSlideProgress += (this.tableSlideTarget - this.tableSlideProgress) * 0.03;
     this.tableGroup.position.z = THREE.MathUtils.lerp(1.45, 0.15, this.tableSlideProgress);
 
-    // Smooth posture transition for non-VR/non-gyro users
     this.postureCurrent += (this.postureTarget - this.postureCurrent) * 0.045;
 
-    // Keep cameraRig anchored to the head/pillow end of the sliding bed
     const headZ = this.tableGroup.position.z - 0.68;
 
     if (this.renderer.xr.isPresenting) {
-      // In WebXR, the user physically sits/lays back; rig aligns their head with the pillow/bore
       this.cameraRig.position.set(0, -0.35, headZ + 0.12);
     } else {
-      // In 2D / iPad mode, smoothly transition from seated (y=1.42, looking +z) to lying (y=1.08, looking up into bore)
       const eyeY = THREE.MathUtils.lerp(1.42, 1.06, this.postureCurrent);
       this.cameraRig.position.set(0, 0, 0);
       this.camera.position.set(0, eyeY, headZ + THREE.MathUtils.lerp(0.2, 0.0, this.postureCurrent));
 
       if (!this.gyroEnabled) {
-        // Pitch from level (0.05 rad) up to 1.32 rad (looking up at the starry bore ceiling)
         this.camera.rotation.order = 'YXZ';
         this.camera.rotation.y = Math.PI;
         this.camera.rotation.x = THREE.MathUtils.lerp(0.05, 1.32, this.postureCurrent);
@@ -518,7 +527,7 @@ export class MRIScene {
     if (this.isScanning) {
       this.boreLight.intensity = 1.1 + (0.5 + Math.sin(t * 5) * 0.5) * 0.9;
     } else {
-      this.boreLight.intensity = 1.15;
+      this.boreLight.intensity = 1.25;
     }
 
     this.renderer.render(this.scene, this.camera);
