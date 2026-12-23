@@ -49,6 +49,23 @@ html, body {
   gap: 14px;
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.version-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border: 1px solid var(--color-frame);
+  border-radius: var(--radius);
+  background: var(--color-surface-alt);
+  color: var(--color-frame);
+}
+
 .setup-header h1 {
   margin: 0;
   font-family: var(--font-display);
