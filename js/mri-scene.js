@@ -52,7 +52,15 @@ export class MRIScene {
       container.appendChild(this.renderer.domElement);
     }
 
-    applyRenderStyle(this.renderer, this.scene);
+    if (this._ownsRenderer) {
+      applyRenderStyle(this.renderer, this.scene);
+    } else {
+      // Reusing an active WebXR renderer: never call setPixelRatio/shadowMap.enabled while presenting!
+      const hemi = new THREE.HemisphereLight(0x9ed8f2, 0x5c4a32, 0.78);
+      const sun = new THREE.DirectionalLight(0xffe6b3, 1.45);
+      sun.position.set(28, 36, 20);
+      this.scene.add(hemi, sun);
+    }
     this.scene.background = new THREE.Color(0xdbe7f6);
     this.scene.fog = new THREE.Fog(0xdbe7f6, 10, 22);
 
