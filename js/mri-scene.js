@@ -101,6 +101,7 @@ export class MRIScene {
   dispose() {
     this.renderer.setAnimationLoop(null);
     if (this._onResize) window.removeEventListener('resize', this._onResize);
+    this.scene.clear();
   }
 
   _buildRoom() {
