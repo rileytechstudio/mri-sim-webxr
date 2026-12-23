@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MRIAudioEngine } from './audio.js';
 import { MRIScene } from './mri-scene.js';
+import { HeadsetClient, getSavedRoomCode } from './remote-sync.js';
 
 const audio = new MRIAudioEngine();
 
@@ -56,6 +57,86 @@ const mriScene = new MRIScene(sceneContainer, {
 
 let phaseTimer = null;
 let scanLoop = null;
+let headsetClient = null;
+
+function pushTelemetry(extra = {}) {
+  if (!headsetClient) return;
+  const labels = {
+    waiting_lie_back: 'Waiting to Lay Back',
+    sliding_in: 'Sliding Into Tunnel',
+    scanning: 'Scanning',
+    sliding_out: 'Sliding Out',
+    sit_up: 'Finished — Sit Up'
+  };
+  headsetClient.sendTelemetry({
+    sim: 'MRI Explorer v2.0',
+    phase: state.phase,
+    phaseLabel: labels[state.phase] || state.phase,
+    progress: state.phase === 'scanning' ? state.scanElapsed / state.scanDuration : (state.phase === 'sliding_out' || state.phase === 'sit_up' ? 1 : 0),
+    remaining: state.phase === 'scanning' ? Math.ceil(state.scanDuration - state.scanElapsed) : null,
+    ...extra
+  });
+}
+
+function initRemoteSync() {
+  const code = getSavedRoomCode();
+  if (!code) return;
+  headsetClient = new HeadsetClient(code, {
+    onStatus: (kind) => {
+      if (kind === 'connected') pushTelemetry();
+    },
+    onCommand: async (msg) => {
+      if (msg.type === 'settings') {
+        if (msg.scanDuration) {
+          state.scanDuration = Number(msg.scanDuration);
+          scanDurationSelect.value = String(state.scanDuration);
+        }
+        if (msg.theme) {
+          themeSelect.value = msg.theme;
+          mriScene.setTheme(msg.theme);
+        }
+        if (typeof msg.volume === 'number') {
+          volumeSlider.value = String(msg.volume);
+          volumePct.textContent = `${msg.volume}%`;
+          audio.setVolume(msg.volume);
+        }
+        if (typeof msg.headphones === 'boolean') {
+          toggleHeadphones.checked = msg.headphones;
+          audio.setHeadphones(msg.headphones);
+        }
+        if (typeof msg.autoLieBack === 'boolean') {
+          state.autoLieBack = msg.autoLieBack;
+          toggleAutoLieBack.checked = msg.autoLieBack;
+        }
+      } else if (msg.type === 'action') {
+        if (msg.action === 'start') {
+          if (!state.started) {
+            enterSimUI();
+            resetToWaiting();
+          }
+          startExperience();
+        } else if (msg.action === 'pause') {
+          triggerPauseBreak();
+        } else if (msg.action === 'finish') {
+          clearInterval(scanLoop);
+          clearTimeout(phaseTimer);
+          finishScanAndSlideOut();
+        } else if (msg.action === 'resetView') {
+          mriScene.resetOrientation();
+        }
+      } else if (msg.type === 'sound') {
+        audio.setMode(msg.mode || 'off');
+        mriScene.setScanning(msg.mode && msg.mode !== 'off');
+      } else if (msg.type === 'navigate' && msg.url) {
+        if (state.vrSession) {
+          try { await state.vrSession.end(); } catch (_) {}
+        }
+        window.location.href = msg.url;
+      }
+    }
+  });
+  headsetClient.start();
+}
 
 function enterSimUI() {
   state.started = true;
@@ -87,6 +168,7 @@ function resetToWaiting(customTitle, customSub) {
     progress: 0,
     color: '#4cc9f0'
   });
+  pushTelemetry({ stillness: 'Ready' });
 }
 
 function startExperience() {
@@ -106,6 +188,7 @@ function startExperience() {
     progress: 0,
     color: '#4cc9f0'
   });
+  pushTelemetry({ stillness: 'Sliding in...' });
 
   phaseTimer = setTimeout(() => {
     audio.stopBedMotor();
@@ -156,6 +239,7 @@ function startScanning() {
       progress,
       color: statusColor
     });
+    pushTelemetry({ stillness: statusText, wiggling: !stillNow });
 
     if (state.scanElapsed >= state.scanDuration) {
       clearInterval(scanLoop);
@@ -189,6 +273,7 @@ function promptSitUp() {
   state.phase = 'sit_up';
   mriScene.setLyingDown(false);
   mriScene.updateSeatedHUD('Awesome Job! Picture Ready!', 'You can sit up now', true);
+  pushTelemetry({ stillness: 'Complete!' });
 }
 
 function triggerPauseBreak() {
@@ -313,3 +398,4 @@ toggleAutoLieBack.addEventListener('change', (e) => {
 });
 
 initWebXR();
+initRemoteSync();
