@@ -24,8 +24,9 @@ const THEMES = {
 };
 
 export class MRIScene {
-  constructor(container, { onVRSessionChange, onSqueezeVR } = {}) {
+  constructor(container, { renderer = null, assetBaseUrl = '.', onVRSessionChange, onSqueezeVR } = {}) {
     this.container = container;
+    this.assetBaseUrl = assetBaseUrl.replace(/\/$/, '');
     this.onVRSessionChange = onVRSessionChange;
     this.onSqueezeVR = onSqueezeVR;
 
@@ -41,10 +42,15 @@ export class MRIScene {
     this.scene.add(this.cameraRig);
     this.cameraRig.add(this.camera);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setSize(container.clientWidth, container.clientHeight);
-    this.renderer.xr.enabled = true;
-    container.appendChild(this.renderer.domElement);
+    this._ownsRenderer = !renderer;
+    if (renderer) {
+      this.renderer = renderer;
+    } else {
+      this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      this.renderer.setSize(container.clientWidth, container.clientHeight);
+      this.renderer.xr.enabled = true;
+      container.appendChild(this.renderer.domElement);
+    }
 
     applyRenderStyle(this.renderer, this.scene);
     this.scene.background = new THREE.Color(0xdbe7f6);
@@ -71,7 +77,21 @@ export class MRIScene {
     this._bindVRControllers();
     this._bindEvents();
 
+    // If reusing an active VR session, align rig 180 deg immediately
+    if (this.renderer.xr.isPresenting) {
+      this.cameraRig.rotation.y = Math.PI;
+    }
+
+    this.startLoop();
+  }
+
+  startLoop() {
     this.renderer.setAnimationLoop((t) => this._animate(t));
+  }
+
+  dispose() {
+    this.renderer.setAnimationLoop(null);
+    if (this._onResize) window.removeEventListener('resize', this._onResize);
   }
 
   _buildRoom() {
@@ -238,7 +258,8 @@ export class MRIScene {
 
     for (const item of placements) {
       try {
-        const gltf = await loader.loadAsync(item.url);
+        const url = `${this.assetBaseUrl}/${item.url.replace(/^\.\//, '')}`;
+        const gltf = await loader.loadAsync(url);
         const obj = gltf.scene;
 
         const box = new THREE.Box3().setFromObject(obj);
@@ -500,26 +521,28 @@ export class MRIScene {
   }
 
   _bindEvents() {
-    window.addEventListener('resize', () => {
+    this._onResize = () => {
       const w = this.container.clientWidth;
       const h = this.container.clientHeight;
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w, h);
-    });
+      if (this._ownsRenderer) this.renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', this._onResize);
 
-    this.renderer.xr.addEventListener('sessionstart', () => {
-      // Rotate rig 180 deg so WebXR's default -Z forward (and Oculus recenter) faces +Z into the room, away from the bore
-      this.cameraRig.rotation.y = Math.PI;
-      this._vrOffsetX = 0;
-      this._vrOffsetZ = 0;
-      this.onVRSessionChange?.(true);
-    });
+    if (this._ownsRenderer) {
+      this.renderer.xr.addEventListener('sessionstart', () => {
+        this.cameraRig.rotation.y = Math.PI;
+        this._vrOffsetX = 0;
+        this._vrOffsetZ = 0;
+        this.onVRSessionChange?.(true);
+      });
 
-    this.renderer.xr.addEventListener('sessionend', () => {
-      this.cameraRig.rotation.y = 0;
-      this.onVRSessionChange?.(false);
-    });
+      this.renderer.xr.addEventListener('sessionend', () => {
+        this.cameraRig.rotation.y = 0;
+        this.onVRSessionChange?.(false);
+      });
+    }
   }
 
   setTableIn(isIn) {
