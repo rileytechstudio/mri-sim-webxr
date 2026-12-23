@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MRIAudioEngine } from './audio.js?v=29';
-import { MRIScene } from './mri-scene.js?v=29';
+import { MRIAudioEngine } from './audio.js?v=30';
+import { MRIScene } from './mri-scene.js?v=30';
 import { HeadsetClient, getSavedRoomCode, getSyncMode } from './remote-sync.js';
 
 const audio = new MRIAudioEngine();
@@ -295,9 +295,10 @@ setInterval(() => {
   const upward = mriScene.getUpwardLookFactor();
 
   if (state.phase === 'waiting_lie_back') {
-    if (upward > 0.52) {
+    // Narrower threshold (>51 deg upward for 1.1s) so looking around doesn't trigger accidentally
+    if (upward > 0.78) {
       state.lieBackHoldMs += 100;
-      if (state.lieBackHoldMs >= 600) {
+      if (state.lieBackHoldMs >= 1100) {
         startExperience();
       }
     } else {

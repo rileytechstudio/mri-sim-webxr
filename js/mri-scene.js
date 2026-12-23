@@ -410,17 +410,19 @@ export class MRIScene {
     this.hudTex = new THREE.CanvasTexture(this.hudCanvas);
 
     const hudGeo = new THREE.PlaneGeometry(0.38, 0.13);
-    const hudMat = new THREE.MeshBasicMaterial({
+    this.ceilingHudMat = new THREE.MeshBasicMaterial({
       map: this.hudTex,
       transparent: true,
-      opacity: 0.95
+      opacity: 0
     });
-    this.ceilingHudMesh = new THREE.Mesh(hudGeo, hudMat);
-    // Horizontal, facing straight down (-Y), clearing the 0.58m bore roof (y=1.798 at x=+-0.19)
-    this.ceilingHudMesh.position.set(0, 1.73, -0.35);
+    this.ceilingHudTargetOpacity = 0;
+    this.ceilingHudMesh = new THREE.Mesh(hudGeo, this.ceilingHudMat);
+    // Horizontal, facing straight down (-Y), clearing the 0.58m bore roof; tracks headZ as bed slides
+    this.ceilingHudMesh.position.set(0, 1.73, 0.77);
     this.ceilingHudMesh.rotation.order = 'YXZ';
     this.ceilingHudMesh.rotation.y = Math.PI;
     this.ceilingHudMesh.rotation.x = Math.PI / 2;
+    this.ceilingHudMesh.visible = false;
     this.scene.add(this.ceilingHudMesh);
 
     this.updateCeilingHUD({
@@ -561,6 +563,7 @@ export class MRIScene {
 
   setLyingDown(isLying) {
     this.postureTarget = isLying ? 1 : 0;
+    this.ceilingHudTargetOpacity = isLying ? 0.96 : 0;
   }
 
   setScanning(scanning) {
@@ -677,6 +680,11 @@ export class MRIScene {
     this.postureCurrent += (this.postureTarget - this.postureCurrent) * 0.045;
 
     const headZ = this.tableGroup.position.z - 0.68;
+
+    // Move the down-facing status screen smoothly with the bed/patient, fading in when lying back
+    this.ceilingHudMesh.position.z = headZ + 0.18;
+    this.ceilingHudMat.opacity += (this.ceilingHudTargetOpacity - this.ceilingHudMat.opacity) * Math.min(1, dt * 4.5);
+    this.ceilingHudMesh.visible = this.ceilingHudMat.opacity > 0.01;
 
     if (this.renderer.xr.isPresenting) {
       // Keep VR user's head comfortably above the 0.88m mattress when seated/lying
