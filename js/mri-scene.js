@@ -374,17 +374,18 @@ export class MRIScene {
     this.hudCtx = this.hudCanvas.getContext('2d');
     this.hudTex = new THREE.CanvasTexture(this.hudCanvas);
 
-    const hudGeo = new THREE.PlaneGeometry(0.56, 0.19);
+    const hudGeo = new THREE.PlaneGeometry(0.38, 0.13);
     const hudMat = new THREE.MeshBasicMaterial({
       map: this.hudTex,
       transparent: true,
       opacity: 0.95
     });
     this.ceilingHudMesh = new THREE.Mesh(hudGeo, hudMat);
-    this.ceilingHudMesh.position.set(0, 1.71, -0.52);
+    // Centered comfortably inside the 0.58m bore radius, closer to the child's view with zero clipping
+    this.ceilingHudMesh.position.set(0, 1.61, -0.32);
     this.ceilingHudMesh.rotation.order = 'YXZ';
     this.ceilingHudMesh.rotation.y = Math.PI;
-    this.ceilingHudMesh.rotation.x = Math.PI * 0.42;
+    this.ceilingHudMesh.rotation.x = Math.PI * 0.36;
     this.scene.add(this.ceilingHudMesh);
 
     this.updateCeilingHUD({
@@ -587,7 +588,8 @@ export class MRIScene {
   _animate(time) {
     const t = time * 0.001;
 
-    this.tableSlideProgress += (this.tableSlideTarget - this.tableSlideProgress) * 0.03;
+    // Smooth, gentle bed glide (~6.5s full travel)
+    this.tableSlideProgress += (this.tableSlideTarget - this.tableSlideProgress) * 0.013;
     this.tableGroup.position.z = THREE.MathUtils.lerp(1.45, 0.15, this.tableSlideProgress);
 
     this.postureCurrent += (this.postureTarget - this.postureCurrent) * 0.045;

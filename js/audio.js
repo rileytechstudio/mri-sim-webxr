@@ -11,6 +11,7 @@ export class MRIAudioEngine {
     this.headphonesOn = false;
     this._loopTimer = null;
     this._idleNodes = [];
+    this._bedNodes = [];
     this._stepIndex = 0;
   }
 
@@ -102,6 +103,42 @@ export class MRIAudioEngine {
     }
     this._idleNodes = [];
     this.currentMode = 'off';
+  }
+
+  startBedMotor() {
+    this.ensureContext();
+    this.stopBedMotor();
+    const now = this.ctx.currentTime;
+
+    // Gentle electric actuator motor hum + subtle mechanical whir
+    const osc = this.ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.value = 115;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 340;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.45);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc.start(now);
+    this._bedNodes.push(osc, filter, gain);
+  }
+
+  stopBedMotor() {
+    for (const node of this._bedNodes) {
+      try {
+        node.stop?.();
+        node.disconnect?.();
+      } catch (_) {}
+    }
+    this._bedNodes = [];
   }
 
   _startIdleHum() {

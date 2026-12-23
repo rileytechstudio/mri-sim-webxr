@@ -41,6 +41,7 @@ const mriScene = new MRIScene(sceneContainer, {
       clearTimeout(phaseTimer);
       clearInterval(scanLoop);
       audio.stopScanSounds();
+      audio.stopBedMotor();
       state.started = false;
       setupScreen.classList.remove('hidden');
       btnResetOrientation.classList.add('hidden');
@@ -66,6 +67,7 @@ function resetToWaiting(customTitle, customSub) {
   clearTimeout(phaseTimer);
   clearInterval(scanLoop);
   audio.stopScanSounds();
+  audio.stopBedMotor();
 
   state.phase = 'waiting_lie_back';
   state.lieBackHoldMs = 0;
@@ -95,6 +97,7 @@ function startExperience() {
   mriScene.setLyingDown(true);
   mriScene.setTableIn(true);
   audio.setMode('idle');
+  audio.startBedMotor();
 
   mriScene.updateSeatedHUD('', '', false);
   mriScene.updateCeilingHUD({
@@ -105,8 +108,9 @@ function startExperience() {
   });
 
   phaseTimer = setTimeout(() => {
+    audio.stopBedMotor();
     startScanning();
-  }, 4200);
+  }, 6500);
 }
 
 function startScanning() {
@@ -164,6 +168,7 @@ function finishScanAndSlideOut() {
   state.phase = 'sliding_out';
   audio.stopScanSounds();
   audio.playSuccessChime();
+  audio.startBedMotor();
   mriScene.setScanning(false);
   mriScene.setTableIn(false);
 
@@ -175,8 +180,9 @@ function finishScanAndSlideOut() {
   });
 
   phaseTimer = setTimeout(() => {
+    audio.stopBedMotor();
     promptSitUp();
-  }, 3800);
+  }, 6200);
 }
 
 function promptSitUp() {
