@@ -24,7 +24,7 @@ const THEMES = {
 };
 
 export class MRIScene {
-  constructor(container, { renderer = null, assetBaseUrl = '.', onVRSessionChange, onSqueezeVR } = {}) {
+  constructor(container, { renderer = null, assetBaseUrl = '.', startFaded = false, onVRSessionChange, onSqueezeVR } = {}) {
     this.container = container;
     this.assetBaseUrl = assetBaseUrl.replace(/\/$/, '');
     this.onVRSessionChange = onVRSessionChange;
@@ -83,6 +83,7 @@ export class MRIScene {
     this._buildCeilingHUD();
     this._buildSeatedHUD();
     this._bindVRControllers();
+    this._buildFadeSphere(startFaded);
     this._bindEvents();
 
     // If reusing an active VR session, align rig 180 deg immediately
@@ -625,6 +626,38 @@ export class MRIScene {
     return angle;
   }
 
+  _buildFadeSphere(startFaded) {
+    this._fadeAlpha = startFaded ? 1 : 0;
+    this._fadeTarget = 0;
+    this._fadeResolve = null;
+    this._fadeMat = new THREE.MeshBasicMaterial({
+      color: 0x000000,
+      transparent: true,
+      opacity: this._fadeAlpha,
+      side: THREE.BackSide,
+      depthTest: false,
+      depthWrite: false
+    });
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), this._fadeMat);
+    sphere.renderOrder = 9999;
+    this.camera.add(sphere);
+  }
+
+  fadeTo(targetAlpha) {
+    this._fadeTarget = targetAlpha;
+    return new Promise((resolve) => {
+      this._fadeResolve = resolve;
+      setTimeout(() => {
+        if (this._fadeResolve === resolve) {
+          this._fadeAlpha = targetAlpha;
+          this._fadeMat.opacity = targetAlpha;
+          this._fadeResolve = null;
+          resolve();
+        }
+      }, 420);
+    });
+  }
+
   _animate(time) {
     const t = time * 0.001;
 
@@ -657,6 +690,17 @@ export class MRIScene {
       this.boreLight.intensity = 1.1 + (0.5 + Math.sin(t * 5) * 0.5) * 0.9;
     } else {
       this.boreLight.intensity = 1.25;
+    }
+
+    if (Math.abs(this._fadeTarget - this._fadeAlpha) > 0.005) {
+      this._fadeAlpha += (this._fadeTarget - this._fadeAlpha) * 0.14;
+      this._fadeMat.opacity = this._fadeAlpha;
+    } else if (this._fadeResolve) {
+      this._fadeAlpha = this._fadeTarget;
+      this._fadeMat.opacity = this._fadeAlpha;
+      const r = this._fadeResolve;
+      this._fadeResolve = null;
+      r();
     }
 
     this.renderer.render(this.scene, this.camera);

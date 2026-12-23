@@ -26,6 +26,7 @@ export function mountMRISimInSession({ container, renderer, assetBaseUrl, headse
   const mriScene = new MRIScene(container, {
     renderer,
     assetBaseUrl,
+    startFaded: true,
     onSqueezeVR: () => {
       if (state.phase === 'sliding_in' || state.phase === 'scanning') {
         triggerPauseBreak();
@@ -223,6 +224,9 @@ export function mountMRISimInSession({ container, renderer, assetBaseUrl, headse
         audio.setMode(msg.mode || 'off');
         mriScene.setScanning(Boolean(msg.mode && msg.mode !== 'off'));
       }
+    },
+    fadeOut() {
+      return mriScene.fadeTo(1);
     },
     dispose() {
       clearTimeout(phaseTimer);
