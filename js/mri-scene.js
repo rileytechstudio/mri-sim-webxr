@@ -505,10 +505,15 @@ export class MRIScene {
     });
 
     this.renderer.xr.addEventListener('sessionstart', () => {
+      // Rotate rig 180 deg so WebXR's default -Z forward (and Oculus recenter) faces +Z into the room, away from the bore
+      this.cameraRig.rotation.y = Math.PI;
+      this._vrOffsetX = 0;
+      this._vrOffsetZ = 0;
       this.onVRSessionChange?.(true);
     });
 
     this.renderer.xr.addEventListener('sessionend', () => {
+      this.cameraRig.rotation.y = 0;
       this.onVRSessionChange?.(false);
     });
   }
